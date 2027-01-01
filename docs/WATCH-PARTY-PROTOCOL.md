@@ -40,3 +40,13 @@ Version 1 snapshots are rejected. All clients in a room must run a compatible ve
 ## Transport and security limitations
 
 This is an app-level contract, not a backend or independent authentication system. Delivery, ordering, and availability depend on Free4Talk's messaging transport. A session ID is correlation data, not a secret. The current implementation relies on the parent host's sender metadata and does not cryptographically authenticate messages independently.
+
+## Free4Talk startup readiness
+
+The owner cannot start a session until all three conditions are true:
+
+1. Free4Talk has supplied the local participant identity (ME).
+2. The parent has completed its initialization signal (READY).
+3. The current PARTICIPANT_LIST contains the local participant with the same ID and role.
+
+The start action is disabled while these conditions are incomplete. The UI distinguishes an app opened outside Free4Talk, an unfinished parent handshake, and a local participant missing from the app roster. If the roster remains incomplete after initialization, close and reopen the app from the room so Free4Talk can register the app participant. This guard prevents the owner from broadcasting a session that guests would reject because its sender is absent from their current roster.
