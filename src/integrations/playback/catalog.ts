@@ -11,6 +11,15 @@ export type PlaybackCatalogResult =
   | { status: "available"; sources: PlaybackCatalogEntry[] }
   | { status: "unavailable"; reason: "no-reviewed-source" };
 
+/** Resolve only an exact source ID; null or an unknown ID never falls back. */
+export function resolvePlaybackSourceById<T extends { id: string }>(
+  sources: readonly T[],
+  sourceId: string | null,
+): T | null {
+  if (!sourceId) return null;
+  return sources.find((source) => source.id === sourceId) ?? null;
+}
+
 export function parsePlaybackCatalog(input: unknown): PlaybackCatalogEntry[] {
   return playbackCatalogSchema.parse(input);
 }
@@ -26,8 +35,6 @@ export function getPlaybackSourcesForMovie(
 
   const candidates = catalog.filter((entry) => entry.movieId === movieId);
   const sources = candidates.filter((entry) => {
-    // Validate the playback fields separately; catalog-only review metadata
-    // must not be passed into the strict runtime playback-source schema.
     const rights = {
       status: entry.rights.status,
       evidenceUrl: entry.rights.evidenceUrl,
@@ -43,8 +50,7 @@ export function getPlaybackSourcesForMovie(
       label: entry.label,
       rights,
     };
-    const validation = validatePlaybackSource(source, allowedHosts);
-    return validation.valid;
+    return validatePlaybackSource(source, allowedHosts).valid;
   });
 
   return sources.length > 0
