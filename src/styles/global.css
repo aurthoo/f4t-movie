@@ -1060,6 +1060,7 @@ button {
 /* Mobile-first layout and touch ergonomics */
 html {
   min-width: 320px;
+  overflow-x: clip;
   scroll-padding-top: 16px;
 }
 body {
