@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AlertCircle, PlayCircle } from "lucide-react";
 import { getAuthorizedMediaHosts, getPlaybackProvider, validatePlaybackSource, type PlaybackSource } from "../../integrations/playback";
 import type { DisplayMode } from "../../integrations/free4talk/types";
