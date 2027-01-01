@@ -2,8 +2,8 @@ import { playbackCatalogSchema, type PlaybackCatalogEntry } from "./catalog-sche
 import { validatePlaybackSource } from "./security";
 
 /**
- * Static, review-controlled catalog. Keep empty until individual titles have
- * documented rights and the media host has been explicitly approved.
+ * Static, review-controlled catalog. Every entry must carry title-specific
+ * rights evidence, license scope, attribution, and an explicitly approved host.
  */
 export const playbackCatalog: readonly PlaybackCatalogEntry[] = Object.freeze([
   {
