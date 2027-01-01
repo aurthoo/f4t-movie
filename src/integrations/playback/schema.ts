@@ -19,6 +19,8 @@ export const playbackSourceSchema = z.object({
     status: z.enum(["public-domain", "authorized"]),
     evidenceUrl: httpsUrlSchema,
     reviewedAt: z.string().datetime(),
+    licenseUrl: httpsUrlSchema.optional(),
+    attributionText: z.string().min(10).max(500).optional(),
     territories: z.array(z.string().min(2).max(3)).optional()
   }).strict()
 }).strict();
