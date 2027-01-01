@@ -57,7 +57,8 @@ export function MoviePlayer({ source, displayMode, allowedHosts = getAuthorizedM
         {hasPlaybackError && <div className="player-error" role="alert"><AlertCircle size={18} /><span>Unable to play this source. Try another authorized source.</span></div>}
       </div>
       {sync.isMatchingRoom && <p className="player-sync-status" role="status">Watch party synchronization is active for this title.</p>}
-      <p className="player-rights">Playback source: {source.label}. Rights evidence: <a href={source.rights.evidenceUrl} target="_blank" rel="noreferrer">view documentation</a>.</p>
+      <p className="player-rights">Playback source: {source.label}. Rights evidence: <a href={source.rights.evidenceUrl} target="_blank" rel="noreferrer">view documentation</a>{source.rights.licenseUrl && <> · <a href={source.rights.licenseUrl} target="_blank" rel="noreferrer">license</a></>}.</p>
+      {source.rights.attributionText && <p className="player-attribution">{source.rights.attributionText}</p>}
     </section>
   );
 }
