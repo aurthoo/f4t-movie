@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { createPlaybackRequest, createStateMessage, parseWatchRoomMessage } from "./protocol";
+import { applyPlaybackRequest, evaluateWatchRoomMessage } from "./authority";
+import type { Participant } from "../../integrations/free4talk/types";
+import type { PlaybackState } from "./protocol";
+
+const state: PlaybackState = {
+  movieId: 550,
+  status: "PAUSED",
+  currentTime: 0,
+  playbackRate: 1,
+  updatedAt: 1_735_689_600_000
+};
+const participants: Participant[] = [
+  { id: "owner-temp-id", role: "OWNER" },
+  { id: "guest-temp-id", role: "GUEST" }
+];
+
+describe("watch-room protocol", () => {
+  it("parses versioned state snapshots", () => {
+    const message = createStateMessage({ sessionId: "session-123", revision: 1, state });
+    expect(parseWatchRoomMessage(message).success).toBe(true);
+  });
+
+  it("rejects unknown versions, invalid movie IDs, and malformed requests", () => {
+    expect(parseWatchRoomMessage({
+      namespace: "f4t-movie", version: 2, type: "STATE",
+      sessionId: "session-123", revision: 1, state
+    }).success).toBe(false);
+    expect(parseWatchRoomMessage({
+      namespace: "f4t-movie", version: 1, type: "STATE",
+      sessionId: "session-123", revision: 1, state: { ...state, movieId: -1 }
+    }).success).toBe(false);
+    expect(parseWatchRoomMessage({
+      namespace: "f4t-movie", version: 1, type: "REQUEST",
+      sessionId: "session-123", requestId: "request-123", request: { action: "SEEK", currentTime: -3 }
+    }).success).toBe(false);
+  });
+
+  it("accepts owner snapshots for guests and rejects stale revisions", () => {
+    const message = createStateMessage({ sessionId: "session-123", revision: 3, state });
+    const result = evaluateWatchRoomMessage({
+      message, senderId: "owner-temp-id",
+      local: { participantId: "guest-temp-id", role: "GUEST" },
+      sessionId: "session-123", currentRevision: 2, participants
+    });
+    expect(result).toMatchObject({ accepted: true, kind: "STATE", revision: 3 });
+
+    const stale = evaluateWatchRoomMessage({
+      message, senderId: "owner-temp-id",
+      local: { participantId: "guest-temp-id", role: "GUEST" },
+      sessionId: "session-123", currentRevision: 3, participants
+    });
+    expect(stale).toMatchObject({ accepted: false, reason: "STALE_STATE" });
+  });
+
+  it("allows guests to request playback changes but never authoritatively publish state", () => {
+    const request = createPlaybackRequest({
+      sessionId: "session-123", requestId: "request-123", request: { action: "PLAY" }
+    });
+    expect(evaluateWatchRoomMessage({
+      message: request, senderId: "guest-temp-id",
+      local: { participantId: "owner-temp-id", role: "OWNER" },
+      sessionId: "session-123", currentRevision: 0, participants
+    })).toMatchObject({ accepted: true, kind: "REQUEST" });
+
+    const forgedState = createStateMessage({ sessionId: "session-123", revision: 99, state });
+    expect(evaluateWatchRoomMessage({
+      message: forgedState, senderId: "guest-temp-id",
+      local: { participantId: "owner-temp-id", role: "OWNER" },
+      sessionId: "session-123", currentRevision: 0, participants
+    })).toMatchObject({ accepted: false, reason: "NOT_AUTHORIZED" });
+  });
+
+  it("rejects senders outside the current participant roster and wrong sessions", () => {
+    const message = createPlaybackRequest({
+      sessionId: "session-123", requestId: "request-123", request: { action: "PAUSE" }
+    });
+    expect(evaluateWatchRoomMessage({
+      message, senderId: "unknown-id",
+      local: { participantId: "owner-temp-id", role: "OWNER" },
+      sessionId: "session-123", currentRevision: 0, participants
+    })).toMatchObject({ accepted: false, reason: "NOT_IN_ROOM" });
+    expect(evaluateWatchRoomMessage({
+      message, senderId: "guest-temp-id",
+      local: { participantId: "owner-temp-id", role: "OWNER" },
+      sessionId: "another-session", currentRevision: 0, participants
+    })).toMatchObject({ accepted: false, reason: "WRONG_SESSION" });
+  });
+
+  it("applies guest requests deterministically on the owner", () => {
+    expect(applyPlaybackRequest(state, { action: "PLAY" }, 10)).toMatchObject({
+      status: "PLAYING", updatedAt: 10
+    });
+    expect(applyPlaybackRequest(state, { action: "SEEK", currentTime: 42 }, 11)).toMatchObject({
+      currentTime: 42, updatedAt: 11
+    });
+    expect(applyPlaybackRequest(state, { action: "CHANGE_MOVIE", movieId: 680 }, 12)).toMatchObject({
+      movieId: 680, status: "PAUSED", currentTime: 0, updatedAt: 12
+    });
+  });
+});
