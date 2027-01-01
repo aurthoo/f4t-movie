@@ -20,13 +20,6 @@ export function MoviePlayer({ source, displayMode, allowedHosts = getAuthorizedM
   const supported = Boolean(provider?.supports(source));
   const sync = useWatchPartyMediaSync(videoRef, source.movieId, displayMode);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || displayMode !== "MINIMIZED") return;
-    video.muted = true;
-    video.pause();
-  }, [displayMode]);
-
   if (!validation.valid) {
     return <div className="player-state" role="alert"><AlertCircle size={20} /><strong>Playback source unavailable</strong><p>{validation.message}</p></div>;
   }
