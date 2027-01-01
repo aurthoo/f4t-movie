@@ -2,7 +2,7 @@
 
 ## Policy
 
-The catalog is intentionally empty until individual titles have been reviewed. A playable URL, a trailer, an archive listing, or the presence of a video file is not evidence that the app may stream or embed it.
+The catalog currently includes one reviewed, openly licensed test title: Big Buck Bunny (TMDB ID 10378), distributed by the Blender Foundation under CC BY 3.0. Additional titles must pass the same title-specific review before they are added. A playable URL, a trailer, an archive listing, or the presence of a video file is not evidence that the app may stream or embed it.
 
 Each entry must include:
 
@@ -35,7 +35,23 @@ If any material fact is uncertain, do not add the source. The resolver returns `
 - The hostname allowlist is a technical guardrail, not proof of ownership or permission.
 - Rights evidence and review metadata are not a legal guarantee. Review must account for the user's target territories.
 - Do not scrape third-party stream URLs, defeat DRM, bypass access controls, or treat metadata/trailer endpoints as playable movie sources.
-- The initial catalog is empty. No titles are represented as currently playable.
+- The initial curated entry is Big Buck Bunny. Its official Blender-hosted MP4 is allowlisted via `VITE_AUTHORIZED_MEDIA_HOSTS=download.blender.org`. The player displays the license and attribution. The full ending credits roll must remain intact whenever the complete film is screened or broadcast.
+
+
+## Current curated entry
+
+### Big Buck Bunny (2008) — Blender Foundation
+
+- TMDB ID: `10378`
+- Source: [Official Blender MP4](https://download.blender.org/demo/movies/BBB/bbb_sunflower_1080p_60fps_normal.mp4)
+- Source host: `download.blender.org`
+- Rights evidence: [Blender Foundation — Peach license information](https://peach.blender.org/about/)
+- License: [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/)
+- Permission scope: streaming and embedding; the official project page expressly permits screening/broadcasting the entire film when the full ending credits roll is included.
+- Required attribution: `Big Buck Bunny — © copyright 2008, Blender Foundation / www.bigbuckbunny.org — licensed CC BY 3.0.`
+- Do not remove, trim, or skip the ending credits. Blender/project logos and trademarks are excluded from the CC license.
+
+This is a licensed work, **not public domain**. It is included as an authorized playback test title. The project page and the specific media asset should be rechecked periodically; a public URL or a valid license statement does not guarantee CDN uptime or browser compatibility.
 
 ## Reference guidance
 
