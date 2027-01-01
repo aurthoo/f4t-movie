@@ -3,6 +3,7 @@ import { useFree4TalkStore } from "../../integrations/free4talk/store";
 import { createEndMessage, createPlaybackRequest, createStateMessage, parseWatchRoomMessage, type PlaybackRequest, type PlaybackState } from "./protocol";
 import { applyPlaybackRequest, evaluateWatchRoomMessage } from "./authority";
 import { useWatchRoomStore } from "./store";
+import { getRosterLifecycleAction, shouldAdoptOwnerSession } from "./lifecycle";
 
 let unsubscribeMessages: (() => void) | null = null;
 let unsubscribeHost: (() => void) | null = null;
@@ -124,7 +125,7 @@ export function initializeWatchRoomController(): void {
       if (!localMember || !owner) return;
       if (!room.sessionId || message.sessionId !== room.sessionId) {
         // A delayed snapshot from an older owner session must not replace newer state.
-        if (room.playback && message.state.updatedAt < room.playback.updatedAt) return;
+        if (!shouldAdoptOwnerSession(room.playback, message.state)) return;
         handledRequests.clear();
         room.applySnapshot(message.sessionId, message.revision, message.state);
         return;
@@ -168,25 +169,27 @@ export function initializeWatchRoomController(): void {
     const room = useWatchRoomStore.getState();
     if (!room.sessionId || !state.participant || state.participants.length === 0) return;
 
-    const localPresent = state.participants.some((item) => item.id === state.participant?.id);
-    if (!localPresent) {
+    const action = getRosterLifecycleAction({
+      sessionActive: Boolean(room.sessionId),
+      localParticipantId: state.participant.id,
+      localRole: state.participant.role,
+      participants: state.participants
+    });
+    if (action === "LOCAL_LEFT") {
       room.reset();
       room.setError("You are no longer in the Free4Talk room. The watch party was closed locally.");
       handledRequests.clear();
       return;
     }
-
-    if (state.participant.role === "OWNER") {
-      // Re-broadcast a full snapshot after roster changes so reconnecting guests recover.
-      broadcastSnapshot();
-      return;
-    }
-
-    const ownerPresent = state.participants.some((item) => item.role === "OWNER");
-    if (!ownerPresent) {
+    if (action === "OWNER_LEFT") {
       room.reset();
       room.setError("The room owner disconnected. This watch party has ended.");
       handledRequests.clear();
+      return;
+    }
+    if (action === "BROADCAST_SNAPSHOT") {
+      // Re-broadcast a full snapshot after roster changes so reconnecting guests recover.
+      broadcastSnapshot();
     }
   });
 
