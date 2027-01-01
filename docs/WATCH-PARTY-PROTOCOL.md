@@ -2,28 +2,34 @@
 
 The app sends room messages inside the official Free4Talk parent `MESSAGE` envelope. The bridge validates the parent origin and window source before forwarding a message. Sender identity comes exclusively from the host-provided `from` field and is checked against the current participant roster.
 
-## Version 1
+## Version 2
 
-Every app payload has namespace `f4t-movie`, version `1`, and an ephemeral session ID.
+Every app payload has namespace `f4t-movie`, version `2`, and an ephemeral session ID.
 
-- `STATE`: owner-authored full playback snapshot with a monotonically increasing revision.
+- `STATE`: owner-authored full playback snapshot with a monotonically increasing revision. The snapshot includes `movieId` and `sourceId`; `sourceId` is an exact catalog identifier or `null` when the host has not selected a source.
 - `END`: owner-authored watch-session termination.
 - `REQUEST`: legacy-shaped control request retained in the parser for defensive validation, but rejected by the authority layer. Guests cannot request play, pause, seek, or movie changes.
 
+Version 1 snapshots are rejected. All clients in a room must run a compatible version of this app before sharing playback.
+
 ## Authority rules
 
-- Only the Free4Talk room owner may start a watch session or issue movie/playback commands.
+- Only the Free4Talk room owner may start a watch session or issue movie, source, or playback commands.
 - The owner can watch alone; no guest is required to start playback.
-- Guests are strictly viewers. They receive the owner's current state and watch the active title, but cannot search/select a room movie, play, pause, seek, or switch titles.
+- Guests are strictly viewers. They receive the owner's current state and watch the active title, but cannot search/select a room movie, choose a playback source, play, pause, seek, or switch titles.
 - Guest UI omits discovery/search and room-control affordances. The guest surface shows a waiting state until the owner starts a session.
-- Guest HTML5 controls are disabled for the active shared movie. Guest source selection is read-only.
+- Guest HTML5 controls are disabled for the active shared movie.
+- Source selection is validated against the local rights-reviewed catalog and exact approved-host allowlist before the owner publishes it.
+- A source selection increments the snapshot revision. The source ID is included in every subsequent snapshot and owner roster-change broadcast.
+- Guests resolve only the exact `sourceId` in the snapshot. They never fall back to the first local source. If that exact source is missing or fails local rights/host validation, the guest sees an unavailable state.
+- Switching movies clears `sourceId`; guests wait for the host to select a source for the new title.
 - The controller rejects guest playback commands, and the authority evaluator rejects guest-originated `REQUEST` messages even if a client attempts to forge one.
 - Only host-authored `STATE` snapshots are accepted by guests. Sender identity is verified against the current Free4Talk participant roster.
 - Messages from participants outside the current roster, stale revisions, or another session are rejected.
 
-## Recovery
+## Late-join and reconnect recovery
 
-A newly joined or reconnected guest needs the owner's latest full snapshot; delta-only recovery is intentionally not used. The owner re-broadcasts the latest snapshot when the participant roster changes.
+A newly joined or reconnected guest needs the owner's latest full snapshot, not a delta. The owner re-broadcasts the latest snapshot when the participant roster changes. Because the selected source ID is part of that full snapshot, late joiners receive the same source selection as existing guests. The guest resolves that ID against its own reviewed catalog before rendering a player.
 
 ## Transport and security limitations
 
