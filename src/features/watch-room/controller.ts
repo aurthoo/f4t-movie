@@ -4,7 +4,7 @@ import { getAuthorizedMediaHosts, getPlaybackSourcesForMovie } from "../../integ
 import { createEndMessage, createStateMessage, parseWatchRoomMessage, type PlaybackRequest, type PlaybackState } from "./protocol";
 import { applyPlaybackRequest, evaluateWatchRoomMessage } from "./authority";
 import { useWatchRoomStore } from "./store";
-import { getRosterLifecycleAction, shouldAdoptOwnerSession } from "./lifecycle";
+import { canRestoreFromOwnerSnapshot, getRosterLifecycleAction, shouldAdoptOwnerSession } from "./lifecycle";
 
 let unsubscribeMessages: (() => void) | null = null;
 let unsubscribeHost: (() => void) | null = null;
@@ -13,9 +13,7 @@ const retiredSessions = new Set<string>();
 
 function retireSession(sessionId: string): void {
   retiredSessions.add(sessionId);
-  if (retiredSessions.size > 100) {
-    retiredSessions.delete(retiredSessions.values().next().value as string);
-  }
+  if (retiredSessions.size > 100) retiredSessions.delete(retiredSessions.values().next().value as string);
 }
 
 function createEphemeralId(): string {
@@ -62,19 +60,13 @@ export function startWatchParty(movieId: number): boolean {
   retiredSessions.clear();
   const sessionId = createEphemeralId();
   const playback: PlaybackState = {
-    movieId,
-    sourceId: null,
-    status: "PAUSED",
-    currentTime: 0,
-    playbackRate: 1,
-    updatedAt: Date.now()
+    movieId, sourceId: null, status: "PAUSED", currentTime: 0, playbackRate: 1, updatedAt: Date.now()
   };
   useWatchRoomStore.getState().setWaiting(sessionId, playback);
   broadcastSnapshot();
   return true;
 }
 
-/** Select an exact, locally rights-validated catalog source for the shared title. */
 export function selectPlaybackSource(sourceId: string): boolean {
   const host = useFree4TalkStore.getState();
   const room = useWatchRoomStore.getState();
@@ -123,6 +115,22 @@ export function initializeWatchRoomController(): void {
       const localMember = host.participants.find((item) => item.id === local.id && item.role === "GUEST");
       const owner = host.participants.find((item) => item.id === envelope.from && item.role === "OWNER");
       if (!localMember || !owner) return;
+
+      if (canRestoreFromOwnerSnapshot({
+        isGuest: true,
+        isWaiting: room.status === "WAITING",
+        currentSessionId: room.sessionId,
+        incomingSessionId: message.sessionId,
+        currentRevision: room.revision,
+        incomingRevision: message.revision,
+        senderIsOwner: true
+      })) {
+        // Reconnect snapshots may legitimately repeat the last revision. They
+        // restore connectivity without allowing stale state to roll playback back.
+        room.applySnapshot(message.sessionId, message.revision, message.state);
+        return;
+      }
+
       if (!room.sessionId || message.sessionId !== room.sessionId) {
         if (!shouldAdoptOwnerSession({
           currentSessionId: room.sessionId,
@@ -154,17 +162,13 @@ export function initializeWatchRoomController(): void {
         : "The room owner left. This watch party has ended.");
       return;
     }
-
-    if (decision.kind === "STATE") {
-      room.applySnapshot(room.sessionId, decision.revision, decision.state);
-    }
+    if (decision.kind === "STATE") room.applySnapshot(room.sessionId, decision.revision, decision.state);
   });
 
   unsubscribeHost = useFree4TalkStore.subscribe((state, previous) => {
     if (state.participants === previous.participants) return;
     const room = useWatchRoomStore.getState();
     if (!room.sessionId || !state.participant || state.participants.length === 0) return;
-
     const action = getRosterLifecycleAction({
       sessionActive: Boolean(room.sessionId),
       localParticipantId: state.participant.id,
@@ -181,14 +185,9 @@ export function initializeWatchRoomController(): void {
       room.setConnectionWaiting();
       return;
     }
-    if (action === "BROADCAST_SNAPSHOT") {
-      // Re-broadcast the full latest snapshot after every non-empty roster update.
-      broadcastSnapshot();
-    }
+    if (action === "BROADCAST_SNAPSHOT") broadcastSnapshot();
   });
 
-  // If the controller mounts after the room has already become active, send the
-  // current full snapshot so a newly initialized bridge does not miss recovery.
   const host = useFree4TalkStore.getState();
   if (host.participant?.role === "OWNER" && host.participants.some((item) => item.id === host.participant?.id)) {
     broadcastSnapshot();
@@ -208,9 +207,7 @@ export function endWatchParty(reason: "OWNER_ENDED" | "OWNER_LEFT" = "OWNER_ENDE
   const targets = recipients();
   if (targets.length) {
     sendFree4TalkMessage(targets, createEndMessage({
-      sessionId: room.sessionId,
-      reason,
-      endedAt: Date.now()
+      sessionId: room.sessionId, reason, endedAt: Date.now()
     }));
   }
   retireSession(room.sessionId);
