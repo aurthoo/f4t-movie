@@ -30,16 +30,16 @@ export function WatchPartyPanel({ movieId, title }: Props) {
   return <section className="watch-party-panel" aria-label="Watch party controls">
     <div className="watch-party-heading"><Radio size={18} /><div><strong>Watch party active</strong><span>{isCurrentMovie ? title : `Movie ${playback.movieId} is active`} · {isOwner ? "Host" : "Guest"}</span></div><span className="watch-party-live">LIVE ROOM</span></div>
     {!isCurrentMovie && <div className="watch-party-note" role="status">This room is synchronized to another movie. Switch the shared room before using this title.</div>}
-    {!isCurrentMovie && <button className="secondary-button" onClick={() => requestPlaybackChange({ action: "CHANGE_MOVIE", movieId })}>Switch room to {title}</button>}
+    {isOwner && !isCurrentMovie && <button className="secondary-button" onClick={() => requestPlaybackChange({ action: "CHANGE_MOVIE", movieId })}>Switch room to {title}</button>}
     <div className="watch-party-status"><span>{playback.status === "PLAYING" ? "Playing" : "Paused"}</span><span>Movie ID {playback.movieId}</span><span>Sync revision {room.revision}</span></div>
-    <div className="watch-party-controls">
+    {isOwner && <div className="watch-party-controls">
       <button className="secondary-button" disabled={!isCurrentMovie} onClick={() => send(playback.status === "PLAYING" ? "PAUSE" : "PLAY")} aria-label={playback.status === "PLAYING" ? "Pause shared playback" : "Play shared playback"}>
         {playback.status === "PLAYING" ? <Pause size={16} /> : <Play size={16} />}{playback.status === "PLAYING" ? "Pause" : "Play"}
       </button>
       <label className="watch-party-seek"><span>Seek position (seconds)</span><input inputMode="decimal" type="number" min="0" step="1" value={seekValue} onChange={(event) => setSeekValue(event.target.value)} /></label>
       <button className="secondary-button" onClick={() => requestPlaybackChange({ action: "SEEK", currentTime: Number(seekValue) })} disabled={!isCurrentMovie || !Number.isFinite(Number(seekValue)) || Number(seekValue) < 0}> <RotateCcw size={15} /> Seek</button>
-    </div>
-    <p className="watch-party-note">{isOwner ? "Your video controls publish the authoritative room state." : "The video follows the host. Playback requests are routed through the room owner."}</p>
+    </div>}
+    <p className="watch-party-note">{isOwner ? "Only you can search, select, play, pause, or seek the room movie. Guests can only watch." : "Watch-only mode: playback follows the host. You cannot change the movie or control playback."}</p>
     {isOwner && <button className="secondary-button watch-party-end" onClick={() => endWatchParty("OWNER_ENDED")}>End watch party</button>}
   </section>;
 }
