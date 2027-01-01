@@ -27,7 +27,7 @@
 - [x] Dialog focus management, background scroll lock, Escape handling, and focus restoration
 - [ ] Manual responsive QA at 320px, mobile, tablet, and desktop breakpoints
 
-## P0 — Legal playback
+## P0 — Viewing modes\n- [x] Standalone GitHub Pages entry without requiring a Free4Talk parent window\n- [x] Hide room-only controls in standalone mode\n- [x] Allow the room owner to play the active title alone\n- [x] Keep non-active titles locally playable while a different room title is synchronized\n- [ ] Add explicit guest join/leave controls for watch-party membership\n- [ ] Add direct movie deep links and restore selected movie on refresh\n- [ ] Verify standalone and host-only flows in production-like browsers\n\n## P0 — Legal playback
 - [x] Provider registry and capability contract (HTML5)
 - [x] Rights-aware source schema and strict HTTPS hostname allowlist
 - [x] HTML5 player adapter with error and minimized-mode handling
