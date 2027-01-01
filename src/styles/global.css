@@ -1531,3 +1531,22 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Watch-party controls: compact-first layout for Free4Talk mobile iframe. */
+.watch-party-panel{display:grid;gap:14px;margin:24px 0;padding:16px;border:1px solid #ffffff18;border-radius:16px;background:#ffffff08}
+.watch-party-heading{display:flex;align-items:center;gap:12px;color:#f5f5f5}
+.watch-party-heading>div{display:grid;gap:3px;min-width:0;flex:1}
+.watch-party-heading strong{font-size:15px}
+.watch-party-heading span{font-size:12px;color:#a4a4a4}
+.watch-party-live{padding:5px 8px;border-radius:999px;background:#174b36;color:#8ee4b6!important;font-size:10px!important;letter-spacing:.08em}
+.watch-party-action{width:100%;justify-content:center;min-height:46px}
+.watch-party-status{display:flex;flex-wrap:wrap;gap:8px 14px;color:#b7b7b7;font-size:12px}
+.watch-party-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.watch-party-controls>.secondary-button{min-height:44px;justify-content:center}
+.watch-party-seek{grid-column:1/-1;display:grid;gap:6px;color:#aaa;font-size:12px}
+.watch-party-seek input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #ffffff24;border-radius:10px;background:#101010;color:#fff;font:inherit;font-size:16px}
+.watch-party-note,.watch-party-error{margin:0;color:#999;font-size:12px;line-height:1.5}
+.watch-party-error{color:#ff9a9a}
+@media(min-width:600px){.watch-party-panel{padding:20px}.watch-party-controls{grid-template-columns:auto minmax(120px,1fr) auto}.watch-party-seek{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.watch-party-panel *{scroll-behavior:auto}}
