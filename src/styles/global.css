@@ -1550,3 +1550,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .watch-party-error{color:#ff9a9a}
 @media(min-width:600px){.watch-party-panel{padding:20px}.watch-party-controls{grid-template-columns:auto minmax(120px,1fr) auto}.watch-party-seek{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.watch-party-panel *{scroll-behavior:auto}}
+
+.movie-player{min-width:0;margin-top:14px}
+.movie-player video{display:block;width:100%;max-height:min(65vh,520px);aspect-ratio:16/9;background:#050505;object-fit:contain}
+.player-resume-button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;gap:9px;max-width:calc(100% - 24px);min-height:46px;padding:11px 16px;border:1px solid #ffffff35;border-radius:999px;background:#171316ed;color:#fff;font:600 12px inherit;white-space:nowrap}
+.movie-player-frame{position:relative;overflow:hidden;background:#050505}
+.player-sync-status{margin:8px 0 0;color:#9fd4b5;font-size:11px}
+.player-rights{margin:8px 0 0;color:#88828a}
+.player-rights a{color:#e5a2a6;text-decoration:underline;text-underline-offset:3px}
