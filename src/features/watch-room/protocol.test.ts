@@ -6,6 +6,7 @@ import type { PlaybackState } from "./protocol";
 
 const state: PlaybackState = {
   movieId: 550,
+  sourceId: "public-domain-550",
   status: "PAUSED",
   currentTime: 0,
   playbackRate: 1,
@@ -17,22 +18,30 @@ const participants: Participant[] = [
 ];
 
 describe("watch-room protocol", () => {
-  it("parses versioned state snapshots", () => {
+  it("parses versioned state snapshots with an exact source identifier", () => {
     const message = createStateMessage({ sessionId: "session-123", revision: 1, state });
     expect(parseWatchRoomMessage(message).success).toBe(true);
+    expect(parseWatchRoomMessage({
+      ...message,
+      state: { ...state, sourceId: null }
+    }).success).toBe(true);
   });
 
-  it("rejects unknown versions, invalid movie IDs, and malformed requests", () => {
+  it("rejects unknown versions, invalid movie IDs, source IDs, and malformed requests", () => {
     expect(parseWatchRoomMessage({
-      namespace: "f4t-movie", version: 2, type: "STATE",
+      namespace: "f4t-movie", version: 1, type: "STATE",
       sessionId: "session-123", revision: 1, state
     }).success).toBe(false);
     expect(parseWatchRoomMessage({
-      namespace: "f4t-movie", version: 1, type: "STATE",
+      namespace: "f4t-movie", version: 2, type: "STATE",
       sessionId: "session-123", revision: 1, state: { ...state, movieId: -1 }
     }).success).toBe(false);
     expect(parseWatchRoomMessage({
-      namespace: "f4t-movie", version: 1, type: "REQUEST",
+      namespace: "f4t-movie", version: 2, type: "STATE",
+      sessionId: "session-123", revision: 1, state: { ...state, sourceId: "" }
+    }).success).toBe(false);
+    expect(parseWatchRoomMessage({
+      namespace: "f4t-movie", version: 2, type: "REQUEST",
       sessionId: "session-123", requestId: "request-123", request: { action: "SEEK", currentTime: -3 }
     }).success).toBe(false);
   });
@@ -44,7 +53,7 @@ describe("watch-room protocol", () => {
       local: { participantId: "guest-temp-id", role: "GUEST" },
       sessionId: "session-123", currentRevision: 2, participants
     });
-    expect(result).toMatchObject({ accepted: true, kind: "STATE", revision: 3 });
+    expect(result).toMatchObject({ accepted: true, kind: "STATE", revision: 3, state: { sourceId: "public-domain-550" } });
 
     const stale = evaluateWatchRoomMessage({
       message, senderId: "owner-temp-id",
@@ -102,15 +111,18 @@ describe("watch-room protocol", () => {
     })).toMatchObject({ accepted: false, reason: "NOT_AUTHORIZED" });
   });
 
+  it("clears the selected source when the host switches movies", () => {
+    expect(applyPlaybackRequest(state, { action: "CHANGE_MOVIE", movieId: 680 }, 12)).toMatchObject({
+      movieId: 680, sourceId: null, status: "PAUSED", currentTime: 0, updatedAt: 12
+    });
+  });
+
   it("applies validated playback transitions deterministically for the host", () => {
     expect(applyPlaybackRequest(state, { action: "PLAY" }, 10)).toMatchObject({
       status: "PLAYING", updatedAt: 10
     });
     expect(applyPlaybackRequest(state, { action: "SEEK", currentTime: 42 }, 11)).toMatchObject({
       currentTime: 42, updatedAt: 11
-    });
-    expect(applyPlaybackRequest(state, { action: "CHANGE_MOVIE", movieId: 680 }, 12)).toMatchObject({
-      movieId: 680, status: "PAUSED", currentTime: 0, updatedAt: 12
     });
   });
 });
