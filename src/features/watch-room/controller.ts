@@ -80,6 +80,31 @@ export function requestPlaybackChange(request: PlaybackRequest): boolean {
   }));
 }
 
+/** Publish a media-element event as the next owner-authoritative room snapshot. */
+export function publishPlaybackFromMedia(
+  movieId: number,
+  status: PlaybackState["status"],
+  currentTime: number,
+  playbackRate: number
+): boolean {
+  const host = useFree4TalkStore.getState();
+  const room = useWatchRoomStore.getState();
+  if (host.participant?.role !== "OWNER" || !room.sessionId || !room.playback || room.playback.movieId !== movieId) {
+    return false;
+  }
+  if (!Number.isFinite(currentTime) || currentTime < 0 || !Number.isFinite(playbackRate) || playbackRate <= 0) {
+    return false;
+  }
+  publishOwnerState({
+    ...room.playback,
+    status,
+    currentTime,
+    playbackRate,
+    updatedAt: Date.now()
+  });
+  return true;
+}
+
 export function initializeWatchRoomController(): void {
   if (unsubscribeMessages) return;
   unsubscribeMessages = subscribeToRoomMessages((envelope) => {
