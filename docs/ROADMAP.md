@@ -25,10 +25,12 @@
 - [x] Abortable search/catalog requests and responsive detail layout
 
 ## P0 — Legal playback
-- [ ] Provider registry and capability contract
-- [ ] HTML5 player adapter
-- [ ] Curated public-domain / authorized catalog with evidence
-- [ ] Provider compatibility and embed checks
+- [x] Provider registry and capability contract (HTML5)
+- [x] Rights-aware source schema and strict HTTPS hostname allowlist
+- [x] HTML5 player adapter with error and minimized-mode handling
+- [x] Rights evidence metadata and source validation tests
+- [ ] Curated public-domain / authorized catalog with title-level evidence
+- [ ] Provider compatibility and embed checks for additional formats
 
 ## P0 — Watch party
 - [ ] Session creation and joining

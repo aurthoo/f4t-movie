@@ -2,7 +2,7 @@
 
 A frontend-first movie discovery and synchronized watch-party app designed to run inside the Free4Talk external-app iframe.
 
-> Current status: Free4Talk platform bridge and TMDB-powered movie discovery are implemented. Authorized playback providers and synchronized watch-party sessions are the next major milestones.
+> Current status: Free4Talk platform bridge and TMDB-powered movie discovery are implemented. A rights-aware HTML5 playback adapter is implemented; a curated authorized catalog and synchronized watch-party sessions remain upcoming.
 
 ## Technology
 
@@ -23,7 +23,7 @@ A frontend-first movie discovery and synchronized watch-party app designed to ru
 ```bash
 bun install
 cp .env.example .env.local
-# Set VITE_TMDB_API_KEY in .env.local
+# Set VITE_TMDB_API_KEY in .env.local; leave media hosts empty until sources are rights-reviewed
 bun run dev
 ```
 
@@ -58,7 +58,7 @@ The app must be tested in a real room. A local preview is not evidence that plat
 
 ## Movie metadata
 
-See [docs/MOVIE-METADATA.md](docs/MOVIE-METADATA.md) for provider architecture, API setup, caching, and attribution. TMDB metadata does not grant movie playback rights.
+See [docs/MOVIE-METADATA.md](docs/MOVIE-METADATA.md) for metadata provider architecture, API setup, caching, and attribution. See [docs/PLAYBACK-PROVIDERS.md](docs/PLAYBACK-PROVIDERS.md) for the rights-aware player contract and host allowlist. TMDB metadata does not grant movie playback rights.
 
 ## Streaming and licensing
 
@@ -82,7 +82,7 @@ src/
   integrations/
     free4talk/         Validated parent-window bridge and protocol
     metadata/          Provider-neutral movie catalog + TMDB adapter
-    streaming/         Authorized playback providers (planned)
+    playback/          Rights-aware playback providers and HTML5 adapter
   features/
     discovery/         Search, trending, genres, movie cards
     watch-room/        Synchronized watch party (planned)
