@@ -72,8 +72,6 @@ export function initializeFree4Talk(): void {
   window.addEventListener("message", activeMessageHandler);
   activeWindow = window;
   initialized = true;
-
-  // Register the listener before announcing readiness to the host.
   window.parent.postMessage({ cmd: "READY" }, FREE4TALK_PARENT_ORIGIN);
 }
 
@@ -102,4 +100,4 @@ export function sendFree4TalkMessage(
   return true;
 }
 
-export type { Participant };
+export type { Participant } from "./protocol";
