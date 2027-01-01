@@ -34,7 +34,7 @@ export function MoviePlayer({ source, displayMode, allowedHosts = getAuthorizedM
         <video
           ref={videoRef}
           src={source.mediaUrl}
-          controls
+          controls={sync.controlsEnabled}
           playsInline
           preload="metadata"
           aria-label={title}
