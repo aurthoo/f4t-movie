@@ -42,11 +42,14 @@
 
 ## P0 — Watch party
 - [ ] Session creation and joining
-- [ ] Owner / guest permissions
-- [ ] Versioned Zod-validated message protocol
+- [x] Owner / guest authority rules and trusted host-sender validation
+- [x] Versioned Zod-validated state/request message protocol
+- [x] Monotonic revision checks and stale snapshot rejection
+- [x] Full playback-state snapshot contract for recovery
+- [ ] Wire protocol to Free4Talk bridge and room lifecycle
 - [ ] Play, pause, seek, media-change synchronization
-- [ ] Drift correction and full-state snapshots
-- [ ] Reconnect and owner departure recovery
+- [ ] Drift correction and full-state snapshots in the live session
+- [ ] Reconnect, request de-duplication, and owner departure recovery
 
 ## P1 — Social features
 - [ ] Participant profile iframe integration
