@@ -1,14 +1,13 @@
 # Free4Talk Movie
 
-A Netflix-inspired, frontend-first movie discovery and synchronized watch-party app designed to run inside the Free4Talk external-app iframe.
+A frontend-first movie discovery and synchronized watch-party app designed to run inside the Free4Talk external-app iframe.
 
-> This repository is a starter foundation. The visual shell and initial Free4Talk message bridge are included; movie APIs, licensed playback catalog, synchronized session engine, chat, and voting are planned implementation work.
+> Current status: foundation and platform bridge hardening. Movie metadata, verified playback providers, synchronized sessions, and social features are staged in the roadmap and are not yet complete.
 
 ## Technology
 
 - React + TypeScript + Vite
 - Bun
-- Tailwind-ready styling foundation (custom CSS starter)
 - Zustand, TanStack Query, Zod
 - Vitest and Playwright
 - GitHub Actions + GitHub Pages
@@ -16,8 +15,8 @@ A Netflix-inspired, frontend-first movie discovery and synchronized watch-party 
 ## Requirements
 
 - Bun 1.1+
+- Node.js 20+ (tooling compatibility)
 - Git
-- Node.js 20+ (for tooling compatibility)
 
 ## Run locally
 
@@ -37,23 +36,24 @@ bun run build
 
 ## GitHub Pages
 
-The Vite base path is configured for a repository named `free4talk-movie`. If you rename the repository, update `base` in `vite.config.ts` and the deploy workflow if needed.
+This repository is `aurthoo/f4t-movie`; the production Vite base path is `/f4t-movie/`.
 
-1. Create a new public GitHub repository named `free4talk-movie`.
-2. Upload/push this project to the repository.
-3. Push to `main` to trigger deployment.
-4. In GitHub repository settings, ensure Pages uses **GitHub Actions**.
-5. Confirm the deployed URL and test it inside Free4Talk.
+1. In repository settings, configure Pages to use **GitHub Actions**.
+2. Merge reviewed changes into `main`.
+3. The Pages workflow deploys only pushes to `main` (or a manual dispatch from the default branch).
+4. Test the deployed URL inside a real Free4Talk room.
 
-Production deployment is restricted to `main`. Pull requests and `develop` do not deploy.
+CI runs on `main`, `develop`, and pull requests. Development commits belong on `develop`; do not deploy from `develop`.
 
 ## Free4Talk integration
 
-The parent origin is expected to be `https://www.free4talk.com`. The bridge validates both `event.source` and `event.origin`. It sends `READY` after registering its listener. The full room protocol, message routing, session ownership, synchronization, and participant UI still need implementation and testing against the official integration guide.
+The parent origin is exactly `https://www.free4talk.com`. The bridge validates both `event.source === window.parent` and `event.origin`, registers its message listener before sending `{ cmd: "READY" }`, validates inbound payloads, and exposes a typed subscription boundary for feature modules.
+
+The app must be tested in a real room. A local preview is not evidence that platform integration works.
 
 ## Streaming and licensing
 
-Only integrate movie sources that are public-domain or explicitly authorized for the intended playback and embedding. A publicly accessible API or URL is not proof of distribution rights. Do not add scraped or unauthorized streaming links.
+Only integrate movie sources that are public-domain or explicitly authorized for the intended playback and embedding. A publicly accessible API, page, or media URL is not proof of distribution rights or embed permission. Do not add scraped or unauthorized streaming links.
 
 Never put confidential API credentials in frontend environment variables. `VITE_*` values are bundled into public client code.
 
@@ -61,9 +61,9 @@ Never put confidential API credentials in frontend environment variables. `VITE_
 
 - Do not collect names, nicknames, emails, phone numbers, passwords, or other identifying information.
 - Use Free4Talk-provided participant information and documented profile iframe only.
-- Do not track users across rooms or sessions.
+- Participant IDs are temporary and room-scoped; never use them for cross-room tracking.
 - Mute all app audio when the parent sends `DISPLAY_MODE=MINIMIZED`.
-- No ads, paid features, subscriptions, or promotional monetization.
+- No ads, paid features, subscriptions, promotional banners, or monetization.
 
 ## Repository structure
 
@@ -71,12 +71,11 @@ Never put confidential API credentials in frontend environment variables. `VITE_
 src/
   app/                 App shell and bootstrap
   integrations/
-    free4talk/         Free4Talk parent-window bridge
+    free4talk/         Validated parent-window bridge and protocol
     metadata/          Movie metadata providers (planned)
-    streaming/         Playback providers (planned)
+    streaming/         Authorized playback providers (planned)
   features/            Discovery, watch room, player, sync, chat, etc. (planned)
   components/          Shared UI and layout
-  stores/              Client-side state
   styles/              Global design system
 tests/                 Unit, integration, and end-to-end tests
 docs/                  Architecture and protocol documentation
