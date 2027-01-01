@@ -8,6 +8,7 @@ import { getRosterLifecycleAction, shouldAdoptOwnerSession } from "./lifecycle";
 let unsubscribeMessages: (() => void) | null = null;
 let unsubscribeHost: (() => void) | null = null;
 const handledRequests = new Set<string>();
+const retiredSessions = new Set<string>();
 
 function createEphemeralId(): string {
   const bytes = new Uint8Array(16);
@@ -51,6 +52,7 @@ export function startWatchParty(movieId: number): boolean {
     return false;
   }
   handledRequests.clear();
+  retiredSessions.clear();
   const sessionId = createEphemeralId();
   const playback: PlaybackState = {
     movieId,
@@ -124,8 +126,13 @@ export function initializeWatchRoomController(): void {
       const owner = host.participants.find((item) => item.id === envelope.from && item.role === "OWNER");
       if (!localMember || !owner) return;
       if (!room.sessionId || message.sessionId !== room.sessionId) {
-        // A delayed snapshot from an older owner session must not replace newer state.
-        if (!shouldAdoptOwnerSession(room.playback, message.state)) return;
+        // Remember retired session IDs so delayed messages cannot roll guests backward.
+        if (!shouldAdoptOwnerSession({
+          currentSessionId: room.sessionId,
+          incomingSessionId: message.sessionId,
+          retiredSessionIds: retiredSessions
+        })) return;
+        if (room.sessionId) retiredSessions.add(room.sessionId);
         handledRequests.clear();
         room.applySnapshot(message.sessionId, message.revision, message.state);
         return;
@@ -144,6 +151,7 @@ export function initializeWatchRoomController(): void {
     if (!decision.accepted) return;
 
     if (decision.kind === "END") {
+      retiredSessions.add(room.sessionId);
       handledRequests.clear();
       room.reset();
       room.setError(decision.reason === "OWNER_ENDED"
@@ -176,12 +184,14 @@ export function initializeWatchRoomController(): void {
       participants: state.participants
     });
     if (action === "LOCAL_LEFT") {
+      retiredSessions.add(room.sessionId);
       room.reset();
       room.setError("You are no longer in the Free4Talk room. The watch party was closed locally.");
       handledRequests.clear();
       return;
     }
     if (action === "OWNER_LEFT") {
+      retiredSessions.add(room.sessionId);
       room.reset();
       room.setError("The room owner disconnected. This watch party has ended.");
       handledRequests.clear();
@@ -214,8 +224,10 @@ export function endWatchParty(reason: "OWNER_ENDED" | "OWNER_LEFT" = "OWNER_ENDE
       endedAt: Date.now()
     }));
   }
+  retiredSessions.add(room.sessionId);
   room.reset();
   handledRequests.clear();
+  retiredSessions.clear();
 }
 
 export function disposeWatchRoomController(): void {
