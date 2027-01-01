@@ -26,6 +26,7 @@ jobs:
       - run: bun run build
         env:
           VITE_TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          VITE_AUTHORIZED_MEDIA_HOSTS: download.blender.org
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
