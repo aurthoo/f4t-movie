@@ -1,4 +1,4 @@
-import { Film, Radio } from "lucide-react";
+import { Film, Radio, WifiOff } from "lucide-react";
 import { useFree4TalkStore } from "../../integrations/free4talk/store";
 import { useMovieDetails } from "../discovery/hooks";
 import { PlaybackSourcePanel } from "../playback/playback-source-panel";
@@ -19,11 +19,14 @@ export function GuestWatchView() {
           <span>movie<span className="brand-dot">.</span></span>
         </a>
         <div className="topbar-actions">
-          <div className="connection-pill"><span className="status-dot is-online" /> Room connected</div>
+          <div className="connection-pill"><span className={`status-dot ${room.status === "WAITING" ? "" : "is-online"}`} /> {room.status === "WAITING" ? "Reconnecting to host" : "Room connected"}</div>
         </div>
       </header>
       <section className="guest-watch-shell" aria-live="polite">
         <div className="guest-watch-heading"><Radio size={20} /><span className="section-kicker">FREE4TALK ROOM · WATCH ONLY</span></div>
+        {room.status === "WAITING" && room.playback && (
+          <div className="watch-party-note" role="status"><WifiOff size={16} /> The host is temporarily unavailable. This page will resume when the host reconnects.</div>
+        )}
         {!room.playback ? (
           <div className="catalog-state guest-waiting">
             <Radio size={28} />
@@ -33,16 +36,18 @@ export function GuestWatchView() {
         ) : (
           <>
             <div className="guest-now-playing">
-              <span className="section-kicker">{room.playback.status === "PLAYING" ? "NOW PLAYING" : "HOST HAS PAUSED"}</span>
+              <span className="section-kicker">{room.status === "WAITING" ? "WAITING FOR HOST" : room.playback.status === "PLAYING" ? "NOW PLAYING" : "HOST HAS PAUSED"}</span>
               <h1>{details.data?.title ?? `Movie #${movieId}`}</h1>
-              <p>{room.playback.status === "PLAYING"
-                ? "You're watching the host's shared movie. Playback stays synchronized with the host."
-                : "The host has paused playback. You can resume watching when the host presses play."}</p>
+              <p>{room.status === "WAITING"
+                ? "Playback is paused locally until the host's latest state is restored."
+                : room.playback.status === "PLAYING"
+                  ? "You're watching the host's shared movie. Playback stays synchronized with the host."
+                  : "The host has paused playback. You can resume watching when the host presses play."}</p>
               {details.data?.overview && <p className="guest-movie-overview">{details.data.overview}</p>}
             </div>
             {details.isLoading && <p className="details-loading">Loading movie information…</p>}
             {details.isError && <p className="details-loading" role="status">Movie information is unavailable; checking authorized playback sources directly.</p>}
-            <PlaybackSourcePanel movieId={movieId!} title={details.data?.title ?? `Movie #${movieId}`} displayMode={displayMode} readOnly />
+            {room.status !== "WAITING" && <PlaybackSourcePanel movieId={movieId!} title={details.data?.title ?? `Movie #${movieId}`} displayMode={displayMode} readOnly />}
           </>
         )}
         {room.lastError && <p className="watch-party-note" role="status">{room.lastError}</p>}
