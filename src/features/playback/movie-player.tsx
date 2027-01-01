@@ -1,0 +1,58 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AlertCircle, PlayCircle } from "lucide-react";
+import { getAuthorizedMediaHosts, getPlaybackProvider, validatePlaybackSource, type PlaybackSource } from "../../integrations/playback";
+import type { DisplayMode } from "../../integrations/free4talk/types";
+
+interface MoviePlayerProps {
+  source: PlaybackSource;
+  displayMode: DisplayMode;
+  allowedHosts?: readonly string[];
+  title: string;
+}
+
+export function MoviePlayer({ source, displayMode, allowedHosts = getAuthorizedMediaHosts(), title }: MoviePlayerProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hasPlaybackError, setHasPlaybackError] = useState(false);
+  const [isReady, setIsReady] = useState(false);
+  const validation = useMemo(() => validatePlaybackSource(source, allowedHosts), [source, allowedHosts]);
+  const provider = getPlaybackProvider(source.providerId);
+  const supported = Boolean(provider?.supports(source));
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = displayMode === "MINIMIZED";
+    if (displayMode === "MINIMIZED") video.pause();
+  }, [displayMode]);
+
+  if (!validation.valid) {
+    return <div className="player-state" role="alert"><AlertCircle size={20} /><strong>Playback source unavailable</strong><p>{validation.message}</p></div>;
+  }
+
+  if (!provider || !supported) {
+    return <div className="player-state" role="alert"><AlertCircle size={20} /><strong>Unsupported playback provider</strong><p>This source cannot be played by the available player.</p></div>;
+  }
+
+  return (
+    <section className="movie-player" aria-label={`Player for ${title}`}>
+      <div className="movie-player-frame">
+        <video
+          ref={videoRef}
+          src={source.mediaUrl}
+          controls
+          playsInline
+          preload="metadata"
+          aria-label={title}
+          onCanPlay={() => { setIsReady(true); setHasPlaybackError(false); }}
+          onError={() => setHasPlaybackError(true)}
+          onEmptied={() => setIsReady(false)}
+        >
+          Your browser does not support HTML5 video.
+        </video>
+        {!isReady && !hasPlaybackError && <div className="player-overlay" aria-hidden="true"><PlayCircle size={38} /></div>}
+        {hasPlaybackError && <div className="player-error" role="alert"><AlertCircle size={18} /><span>Unable to play this source. Try another authorized source.</span></div>}
+      </div>
+      <p className="player-rights">Playback source: {source.label}. Rights evidence: <a href={source.rights.evidenceUrl} target="_blank" rel="noreferrer">view documentation</a>.</p>
+    </section>
+  );
+}
