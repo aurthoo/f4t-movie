@@ -2,7 +2,7 @@
 
 ## Current scope
 
-The application has a provider boundary and a guarded HTML5 video adapter. It deliberately ships with **no playable movie URLs**. Metadata providers such as TMDB are not streaming providers and do not grant playback rights.
+The application has a provider boundary and a guarded HTML5 video adapter. The curated catalog currently contains Big Buck Bunny, an openly licensed Blender Foundation film under CC BY 3.0. Metadata providers such as TMDB are not streaming providers and do not grant playback rights.
 
 A source is eligible only when all of the following are true:
 
@@ -37,4 +37,4 @@ The initial registry contains the native HTML5 provider only. The player handles
 - Host allowlisting is not DRM, authentication, or license verification.
 - A publicly reachable URL is not necessarily authorized for redistribution or embedding.
 - This player currently supports direct browser-playable media only; it does not implement HLS/DASH, DRM, subtitles, or adaptive bitrate selection.
-- No source manifest is bundled until a curated and reviewed catalog is available.
+- The bundled source manifest includes only entries with title-level evidence, explicit permission scope, required attribution, and exact approved media hosts.
