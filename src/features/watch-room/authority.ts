@@ -44,7 +44,6 @@ export function evaluateWatchRoomMessage(input: {
     return { accepted: true, kind: "STATE", revision: message.revision, state: message.state };
   }
 
-  // Room controls are host-only. Guests are viewers and cannot request state changes.
   return { accepted: false, reason: "NOT_AUTHORIZED" };
 }
 
@@ -65,6 +64,7 @@ export function applyPlaybackRequest(
       return {
         ...current,
         movieId: request.movieId,
+        sourceId: null,
         status: "PAUSED",
         currentTime: 0,
         updatedAt: now
