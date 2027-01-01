@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tmdbGenreListSchema, tmdbMoviePageSchema } from "./tmdb.schema";
+import { tmdbGenreListSchema, tmdbMovieDetailsSchema, tmdbMoviePageSchema } from "./tmdb.schema";
 import { getTmdbImageUrl } from "./index";
 
 describe("TMDB response schemas", () => {
@@ -21,6 +21,19 @@ describe("TMDB response schemas", () => {
       expect(parsed.data.results[0]?.original_title).toBe("");
       expect(parsed.data.results[0]?.genre_ids).toEqual([]);
       expect(parsed.data.results[0]?.poster_path).toBeNull();
+    }
+  });
+
+  it("validates detailed movie metadata and nullable runtime", () => {
+    const parsed = tmdbMovieDetailsSchema.safeParse({
+      id: 99, title: "Detail Film", genres: [{ id: 18, name: "Drama" }],
+      runtime: null, homepage: null, vote_average: 8.2
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.genres[0]?.name).toBe("Drama");
+      expect(parsed.data.runtime).toBeNull();
+      expect(parsed.data.tagline).toBe("");
     }
   });
 
