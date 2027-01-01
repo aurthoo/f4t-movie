@@ -8,7 +8,6 @@ export interface WatchRoomIdentity {
 
 export type MessageDecision =
   | { accepted: true; kind: "STATE"; revision: number; state: PlaybackState }
-  | { accepted: true; kind: "REQUEST"; requestId: string; request: PlaybackRequest }
   | { accepted: true; kind: "END"; reason: "OWNER_ENDED" | "OWNER_LEFT" }
   | { accepted: false; reason: "NOT_IN_ROOM" | "NOT_AUTHORIZED" | "STALE_STATE" | "WRONG_SESSION" };
 
@@ -49,7 +48,7 @@ export function evaluateWatchRoomMessage(input: {
   return { accepted: false, reason: "NOT_AUTHORIZED" };
 }
 
-/** Apply a guest request only on the owner; the owner then broadcasts a new STATE. */
+/** Apply a host-issued playback command and publish the next authoritative STATE. */
 export function applyPlaybackRequest(
   current: PlaybackState,
   request: PlaybackRequest,
