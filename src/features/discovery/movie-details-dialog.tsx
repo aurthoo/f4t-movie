@@ -3,10 +3,13 @@ import { Star, X, Clock, CalendarDays, ExternalLink } from "lucide-react";
 import { getTmdbImageUrl, type Movie } from "../../integrations/metadata";
 import { useMovieDetails, useMovieRecommendations } from "./hooks";
 import { MovieCard } from "./movie-card";
+import { useFree4TalkStore } from "../../integrations/free4talk/store";
+import { PlaybackSourcePanel } from "../playback/playback-source-panel";
 
 interface Props { movie: Movie | null; onClose: () => void; onSelectMovie: (movie: Movie) => void; }
 
 export function MovieDetailsDialog({ movie, onClose, onSelectMovie }: Props) {
+  const displayMode = useFree4TalkStore((state) => state.displayMode);
   const details = useMovieDetails(movie?.id ?? null);
   const recommendations = useMovieRecommendations(movie?.id ?? null);
 
@@ -38,6 +41,7 @@ export function MovieDetailsDialog({ movie, onClose, onSelectMovie }: Props) {
           <div className="details-genres">{(item?.genres ?? []).map((genre) => <span key={genre.id}>{genre.name}</span>)}</div>
           <h3>Overview</h3>
           <p className="details-overview">{item?.overview || movie.overview || "No synopsis is available for this title."}</p>
+          <PlaybackSourcePanel movieId={movie.id} title={item?.title ?? movie.title} displayMode={displayMode} />
           {item?.homepage && <a className="details-homepage" href={item.homepage} target="_blank" rel="noreferrer">Official movie website <ExternalLink size={13} /></a>}
           <div className="details-recommendations">
             <h3>You might also like</h3>
