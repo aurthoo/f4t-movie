@@ -25,10 +25,22 @@ export interface MovieGenre {
   name: string;
 }
 
+export interface MovieDetails extends Movie {
+  genres: MovieGenre[];
+  runtime: number | null;
+  status: string;
+  tagline: string;
+  homepage: string | null;
+  budget: number;
+  revenue: number;
+}
+
 export interface MovieCatalogProvider {
   getTrendingMovies(page?: number): Promise<MoviePage>;
   searchMovies(query: string, page?: number): Promise<MoviePage>;
   getGenres(): Promise<MovieGenre[]>;
+  getMovieDetails(id: number): Promise<MovieDetails>;
+  getRecommendations(id: number, page?: number): Promise<MoviePage>;
 }
 
 export type MovieCatalogErrorCode =
