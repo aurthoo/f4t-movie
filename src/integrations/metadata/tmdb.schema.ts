@@ -29,4 +29,25 @@ export const tmdbGenreListSchema = z.object({
   }))
 });
 
+export const tmdbMovieDetailsSchema = z.object({
+  id: z.number().int().positive(),
+  title: z.string(),
+  original_title: z.string().optional().default(""),
+  overview: z.string().optional().default(""),
+  poster_path: z.string().nullable().optional().default(null),
+  backdrop_path: z.string().nullable().optional().default(null),
+  release_date: z.string().optional().default(""),
+  vote_average: z.number().optional().default(0),
+  vote_count: z.number().int().optional().default(0),
+  genres: z.array(z.object({ id: z.number().int(), name: z.string() })).default([]),
+  original_language: z.string().optional().default(""),
+  popularity: z.number().optional().default(0),
+  runtime: z.number().nullable().optional().default(null),
+  status: z.string().optional().default(""),
+  tagline: z.string().optional().default(""),
+  homepage: z.string().nullable().optional().default(null),
+  budget: z.number().optional().default(0),
+  revenue: z.number().optional().default(0)
+});
+
 export type TmdbMovie = z.infer<typeof tmdbMovieSchema>;
