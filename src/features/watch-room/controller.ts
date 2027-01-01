@@ -92,11 +92,14 @@ export function initializeWatchRoomController(): void {
     const message = parsed.data;
 
     // A guest learns the ephemeral session ID from the current owner's first snapshot.
-    if (message.type === "STATE" && local.role === "GUEST" && !room.sessionId) {
+    if (message.type === "STATE" && local.role === "GUEST") {
+      const localMember = host.participants.find((item) => item.id === local.id && item.role === "GUEST");
       const owner = host.participants.find((item) => item.id === envelope.from && item.role === "OWNER");
-      if (!owner) return;
-      room.applySnapshot(message.sessionId, message.revision, message.state);
-      return;
+      if (!localMember || !owner) return;
+      if (!room.sessionId || message.sessionId !== room.sessionId) {
+        room.applySnapshot(message.sessionId, message.revision, message.state);
+        return;
+      }
     }
 
     if (!room.sessionId) return;
