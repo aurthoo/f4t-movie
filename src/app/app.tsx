@@ -11,6 +11,7 @@ export function App() {
   const [selectedGenre, setSelectedGenre] = useState<number | null>(null);
   const deferredSearch = useDeferredValue(search);
   const isSearching = deferredSearch.trim().length >= 2;
+  const hasShortSearch = search.trim().length > 0 && search.trim().length < 2;
 
   const trendingQuery = useTrendingMovies();
   const searchQuery = useMovieSearch(deferredSearch);
@@ -111,7 +112,7 @@ export function App() {
           </div>
         )}
 
-        {isSearching && deferredSearch.trim().length < 2 ? (
+        {hasShortSearch ? (
           <div className="catalog-state"><Search size={25} /><strong>Keep typing to search</strong><p>Enter at least two characters to find a movie.</p></div>
         ) : (
           <MovieGrid
