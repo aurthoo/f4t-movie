@@ -1,5 +1,6 @@
 import { subscribeToRoomMessages, sendFree4TalkMessage } from "../../integrations/free4talk";
 import { useFree4TalkStore } from "../../integrations/free4talk/store";
+import { getAuthorizedMediaHosts, getPlaybackSourcesForMovie } from "../../integrations/playback";
 import { createEndMessage, createStateMessage, parseWatchRoomMessage, type PlaybackRequest, type PlaybackState } from "./protocol";
 import { applyPlaybackRequest, evaluateWatchRoomMessage } from "./authority";
 import { useWatchRoomStore } from "./store";
@@ -61,6 +62,7 @@ export function startWatchParty(movieId: number): boolean {
   const sessionId = createEphemeralId();
   const playback: PlaybackState = {
     movieId,
+    sourceId: null,
     status: "PAUSED",
     currentTime: 0,
     playbackRate: 1,
@@ -68,6 +70,20 @@ export function startWatchParty(movieId: number): boolean {
   };
   useWatchRoomStore.getState().setWaiting(sessionId, playback);
   broadcastSnapshot();
+  return true;
+}
+
+/** Select an exact, locally rights-validated catalog source for the shared title. */
+export function selectPlaybackSource(sourceId: string): boolean {
+  const host = useFree4TalkStore.getState();
+  const room = useWatchRoomStore.getState();
+  if (host.participant?.role !== "OWNER" || !room.sessionId || !room.playback) return false;
+  const catalog = getPlaybackSourcesForMovie(room.playback.movieId, getAuthorizedMediaHosts());
+  if (catalog.status !== "available" || !catalog.sources.some((source) => source.id === sourceId)) {
+    return false;
+  }
+  if (room.playback.sourceId === sourceId) return true;
+  publishOwnerState({ ...room.playback, sourceId, updatedAt: Date.now() });
   return true;
 }
 
@@ -118,13 +134,13 @@ export function initializeWatchRoomController(): void {
     const room = useWatchRoomStore.getState();
     const message = parsed.data;
 
-    // A guest learns the ephemeral session ID from the current owner's first snapshot.
+    // A guest learns the ephemeral session ID and exact selected source from the
+    // current owner's first full snapshot, including after a late join.
     if (message.type === "STATE" && local.role === "GUEST") {
       const localMember = host.participants.find((item) => item.id === local.id && item.role === "GUEST");
       const owner = host.participants.find((item) => item.id === envelope.from && item.role === "OWNER");
       if (!localMember || !owner) return;
       if (!room.sessionId || message.sessionId !== room.sessionId) {
-        // Remember retired session IDs so delayed messages cannot roll guests backward.
         if (!shouldAdoptOwnerSession({
           currentSessionId: room.sessionId,
           incomingSessionId: message.sessionId,
@@ -185,7 +201,8 @@ export function initializeWatchRoomController(): void {
       return;
     }
     if (action === "BROADCAST_SNAPSHOT") {
-      // Re-broadcast a full snapshot after roster changes so reconnecting guests recover.
+      // Full snapshots include sourceId so late-joining guests resolve the
+      // same source instead of falling back to their local first source.
       broadcastSnapshot();
     }
   });
