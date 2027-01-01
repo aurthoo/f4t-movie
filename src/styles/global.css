@@ -1561,3 +1561,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .watch-party-end{width:100%;justify-content:center;min-height:42px;border-color:#a94c4c66;color:#ffb0b0}
 .watch-party-end:hover{background:#7a292922}
+
+
+/* Guest room surface: playback is intentionally read-only. */
+.guest-watch-shell{width:min(100% - 32px,1080px);min-height:calc(100vh - 132px);margin:0 auto;padding:clamp(28px,6vw,64px) 0}
+.guest-watch-heading{display:flex;align-items:center;gap:10px;margin-bottom:24px;color:#e7a0a4}
+.guest-waiting{min-height:280px}
+.guest-now-playing{margin:0 0 24px}
+.guest-now-playing h1{margin:10px 0;font:700 clamp(30px,6vw,52px)/1.08 "Space Grotesk";letter-spacing:-1.5px}
+.guest-now-playing>p{max-width:70ch;color:#b7b1b4;font-size:14px;line-height:1.7}
+.guest-movie-overview{color:#888!important;font-size:12px!important}
+@media(min-width:600px){.guest-watch-shell{width:min(100% - 48px,1080px)}}
+@media(max-width:420px){.guest-watch-shell{width:calc(100% - 24px);padding-top:26px}.guest-now-playing h1{font-size:30px}}
