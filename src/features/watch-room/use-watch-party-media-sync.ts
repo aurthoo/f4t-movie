@@ -62,6 +62,7 @@ export function useWatchPartyMediaSync(
     playback?.playbackRate,
     playback?.status,
     playback?.updatedAt,
+    playback,
     videoRef,
   ]);
 
