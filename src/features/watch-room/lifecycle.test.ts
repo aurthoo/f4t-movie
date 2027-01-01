@@ -27,14 +27,14 @@ describe("watch-room lifecycle", () => {
     })).toBe("LOCAL_LEFT");
   });
 
-  it("detects owner departure for guests", () => {
+  it("keeps the guest session recoverable when the owner is temporarily missing", () => {
     expect(getRosterLifecycleAction({
       sessionActive: true, localParticipantId: "guest-1", localRole: "GUEST",
       participants: [{ id: "guest-1", role: "GUEST" }]
-    })).toBe("OWNER_LEFT");
+    })).toBe("OWNER_MISSING");
   });
 
-  it("does not terminate a guest room while its owner remains", () => {
+  it("does not mark a guest as disconnected while the owner remains", () => {
     expect(getRosterLifecycleAction({
       sessionActive: true, localParticipantId: "guest-1", localRole: "GUEST", participants: roster
     })).toBe("NONE");
