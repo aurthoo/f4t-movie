@@ -2,7 +2,7 @@
 
 A frontend-first movie discovery and synchronized watch-party app designed to run inside the Free4Talk external-app iframe.
 
-> Current status: foundation and platform bridge hardening. Movie metadata, verified playback providers, synchronized sessions, and social features are staged in the roadmap and are not yet complete.
+> Current status: Free4Talk platform bridge and TMDB-powered movie discovery are implemented. Authorized playback providers and synchronized watch-party sessions are the next major milestones.
 
 ## Technology
 
@@ -22,8 +22,12 @@ A frontend-first movie discovery and synchronized watch-party app designed to ru
 
 ```bash
 bun install
+cp .env.example .env.local
+# Set VITE_TMDB_API_KEY in .env.local
 bun run dev
 ```
+
+Request a TMDB API key at https://www.themoviedb.org/settings/api. The browser-side API key is visible in the built app; do not use a private API Read Access Token or other confidential credential.
 
 ## Validate
 
@@ -39,9 +43,10 @@ bun run build
 This repository is `aurthoo/f4t-movie`; the production Vite base path is `/f4t-movie/`.
 
 1. In repository settings, configure Pages to use **GitHub Actions**.
-2. Merge reviewed changes into `main`.
-3. The Pages workflow deploys only pushes to `main` (or a manual dispatch from the default branch).
-4. Test the deployed URL inside a real Free4Talk room.
+2. Add a repository Actions secret named `TMDB_API_KEY` containing the TMDB API v3 key.
+3. Merge reviewed changes into `main`.
+4. The Pages workflow deploys only pushes to `main` (or a manual dispatch from the default branch).
+5. Test the deployed URL inside a real Free4Talk room.
 
 CI runs on `main`, `develop`, and pull requests. Development commits belong on `develop`; do not deploy from `develop`.
 
@@ -50,6 +55,10 @@ CI runs on `main`, `develop`, and pull requests. Development commits belong on `
 The parent origin is exactly `https://www.free4talk.com`. The bridge validates both `event.source === window.parent` and `event.origin`, registers its message listener before sending `{ cmd: "READY" }`, validates inbound payloads, and exposes a typed subscription boundary for feature modules.
 
 The app must be tested in a real room. A local preview is not evidence that platform integration works.
+
+## Movie metadata
+
+See [docs/MOVIE-METADATA.md](docs/MOVIE-METADATA.md) for provider architecture, API setup, caching, and attribution. TMDB metadata does not grant movie playback rights.
 
 ## Streaming and licensing
 
@@ -72,13 +81,14 @@ src/
   app/                 App shell and bootstrap
   integrations/
     free4talk/         Validated parent-window bridge and protocol
-    metadata/          Movie metadata providers (planned)
+    metadata/          Provider-neutral movie catalog + TMDB adapter
     streaming/         Authorized playback providers (planned)
-  features/            Discovery, watch room, player, sync, chat, etc. (planned)
+  features/
+    discovery/         Search, trending, genres, movie cards
+    watch-room/        Synchronized watch party (planned)
   components/          Shared UI and layout
   styles/              Global design system
-tests/                 Unit, integration, and end-to-end tests
-docs/                  Architecture and protocol documentation
+docs/                  Architecture and integration guides
 ```
 
 ## Roadmap

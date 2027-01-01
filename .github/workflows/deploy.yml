@@ -24,6 +24,8 @@ jobs:
       - run: bun run lint
       - run: bun run test
       - run: bun run build
+        env:
+          VITE_TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

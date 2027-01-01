@@ -11,11 +11,18 @@
 - [ ] Generate and commit Bun lockfile; verify CI on GitHub Actions
 - [ ] Real Free4Talk iframe lifecycle verification
 
-## P0 — Discovery
-- [ ] Metadata provider interface
-- [ ] TMDB integration and attribution
-- [ ] Search, trending, genres, movie details
-- [ ] Cache, loading, empty, and error states
+## P0 — Movie discovery
+- [x] Provider-independent movie catalog contract
+- [x] TMDB trending, search, and genre endpoints
+- [x] Zod validation and app-owned normalized movie types
+- [x] TanStack Query caching and search state
+- [x] Responsive movie grid, poster fallbacks, loading, empty, and error states
+- [x] TMDB attribution and public API-key documentation
+- [ ] Configure the public TMDB API key in the deployment environment
+- [x] Movie detail dialog with genres, runtime, release date, rating, and synopsis
+- [x] Related movie recommendations
+- [x] Infinite pagination for trending and search results
+- [x] Abortable search/catalog requests and responsive detail layout
 
 ## P0 — Legal playback
 - [ ] Provider registry and capability contract

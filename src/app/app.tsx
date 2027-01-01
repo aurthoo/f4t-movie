@@ -1,32 +1,56 @@
-import { Film, Search, Users, Play, Sparkles } from "lucide-react";
+import { useDeferredValue, useMemo, useState } from "react";
+import { Film, Search, Users, Play, Sparkles, X } from "lucide-react";
 import { useFree4TalkStore } from "../integrations/free4talk/store";
-
-const sampleMovies = [
-  { title: "The General", year: "1926", genre: "Comedy · Action", image: "https://image.tmdb.org/t/p/w500/1U3Gxv5h4h8x8vJj8y2yYw2v8qJ.jpg", tag: "CLASSIC PICK" },
-  { title: "A Trip to the Moon", year: "1902", genre: "Adventure · Sci-Fi", image: "https://image.tmdb.org/t/p/w500/9o0v5LLFk51nyTBbT7W4h8xYw7J.jpg", tag: "TIMELESS" },
-  { title: "His Girl Friday", year: "1940", genre: "Comedy · Romance", image: "https://image.tmdb.org/t/p/w500/9vA7lJ8Qx5n2V5j8K1z7s9x3w4.jpg", tag: "EDITOR'S PICK" },
-  { title: "The Kid", year: "1921", genre: "Comedy · Drama", image: "https://image.tmdb.org/t/p/w500/4Y3jJv5v5h2z8x8c8m2x3w6y7z.jpg", tag: "CLASSIC PICK" }
-];
+import { MovieCatalogError, type Movie } from "../integrations/metadata";
+import { useMovieGenres, useMovieSearch, useTrendingMovies } from "../features/discovery/hooks";
+import { MovieGrid } from "../features/discovery/movie-grid";
+import { MovieDetailsDialog } from "../features/discovery/movie-details-dialog";
 
 export function App() {
   const { connected, participant, displayMode } = useFree4TalkStore();
+  const [search, setSearch] = useState("");
+  const [selectedGenre, setSelectedGenre] = useState<number | null>(null);
+  const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+  const deferredSearch = useDeferredValue(search);
+  const isSearching = deferredSearch.trim().length >= 2;
+  const hasShortSearch = search.trim().length > 0 && search.trim().length < 2;
+
+  const trendingQuery = useTrendingMovies();
+  const searchQuery = useMovieSearch(deferredSearch);
+  const genreQuery = useMovieGenres();
+  const activeQuery = isSearching ? searchQuery : trendingQuery;
+
+  const visibleMovies = useMemo(() => {
+    const movies = activeQuery.data?.pages.flatMap((page) => page.results) ?? [];
+    return selectedGenre === null ? movies : movies.filter((movie) => movie.genreIds.includes(selectedGenre));
+  }, [activeQuery.data?.pages, selectedGenre]);
+
+  const errorMessage = activeQuery.error instanceof MovieCatalogError
+    ? activeQuery.error.message
+    : activeQuery.error instanceof Error
+      ? activeQuery.error.message
+      : undefined;
+
+  const clearSearch = () => {
+    setSearch("");
+    setSelectedGenre(null);
+  };
 
   return (
     <main className={`app-shell ${displayMode === "MINIMIZED" ? "is-minimized" : ""}`}>
       <header className="topbar">
-        <a className="brand" href="#" aria-label="Free4Talk Movie home">
+        <a className="brand" href="#home" aria-label="Free4Talk Movie home">
           <span className="brand-mark"><Film size={21} /></span>
           <span>movie<span className="brand-dot">.</span></span>
         </a>
         <nav className="main-nav" aria-label="Main navigation">
           <a className="active" href="#home">Discover</a>
-          <a href="#classics">Classics</a>
+          <a href="#catalog">Movies</a>
           <a href="#watch-together">Watch Together</a>
         </nav>
         <div className="topbar-actions">
-          <button className="icon-button" aria-label="Search"><Search size={19} /></button>
-          <div className={`connection-pill ${connected ? "online" : ""}`}>
-            <span className="status-dot" />
+          <div className="connection-pill">
+            <span className={`status-dot ${connected ? "is-online" : ""}`} />
             {connected ? "Room connected" : "Preview mode"}
           </div>
         </div>
@@ -36,9 +60,9 @@ export function App() {
         <div className="hero-content">
           <div className="eyebrow"><Sparkles size={14} /> YOUR NEXT MOVIE NIGHT</div>
           <h1>Great movies.<br /><span>Better together.</span></h1>
-          <p>Discover timeless stories and start a synchronized movie night with everyone in your Free4Talk room.</p>
+          <p>Discover stories worth sharing and get ready for a synchronized movie night with everyone in your Free4Talk room.</p>
           <div className="hero-actions">
-            <button className="primary-button" onClick={() => document.getElementById("classics")?.scrollIntoView({ behavior: "smooth" })}>
+            <button className="primary-button" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}>
               <Play size={17} fill="currentColor" /> Explore movies
             </button>
             <button className="secondary-button" onClick={() => window.dispatchEvent(new CustomEvent("movie:create-room"))}>
@@ -56,21 +80,63 @@ export function App() {
         <div className="hero-bottom-fade" />
       </section>
 
-      <section className="content-section" id="classics">
-        <div className="section-heading">
-          <div><span className="section-kicker">HANDPICKED FOR YOU</span><h2>Timeless classics</h2></div>
-          <a href="#classics" className="see-all">Explore collection <span>→</span></a>
+      <section className="content-section" id="catalog">
+        <div className="section-heading discovery-heading">
+          <div>
+            <span className="section-kicker">{isSearching ? "SEARCH RESULTS" : "TRENDING THIS WEEK"}</span>
+            <h2>{isSearching ? `Results for “${deferredSearch.trim()}”` : "Discover movies"}</h2>
+          </div>
+          {isSearching && <button className="clear-search" onClick={clearSearch}><X size={14} /> Clear search</button>}
         </div>
-        <div className="movie-grid">
-          {sampleMovies.map((movie, index) => (
-            <article className="movie-card" key={movie.title}>
-              <div className={`movie-poster poster-${index + 1}`}>
-                <div className="poster-overlay"><span>{movie.tag}</span><button aria-label={`View ${movie.title}`}><Play size={18} fill="currentColor" /></button></div>
-              </div>
-              <div className="movie-info"><h3>{movie.title}</h3><p>{movie.year} <span>·</span> {movie.genre}</p></div>
-            </article>
-          ))}
-        </div>
+
+        <form className="movie-search" onSubmit={(event) => event.preventDefault()} role="search">
+          <Search size={18} />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => { setSearch(event.target.value); setSelectedGenre(null); }}
+            placeholder="Search movies by title..."
+            aria-label="Search movies by title"
+          />
+          {search && <button type="button" aria-label="Clear search" onClick={clearSearch}><X size={16} /></button>}
+        </form>
+
+        {!isSearching && genreQuery.data && (
+          <div className="genre-list" aria-label="Filter movies by genre">
+            <button className={selectedGenre === null ? "genre-chip selected" : "genre-chip"} onClick={() => setSelectedGenre(null)}>All genres</button>
+            {genreQuery.data.slice(0, 9).map((genre) => (
+              <button
+                className={selectedGenre === genre.id ? "genre-chip selected" : "genre-chip"}
+                key={genre.id}
+                onClick={() => setSelectedGenre(selectedGenre === genre.id ? null : genre.id)}
+              >{genre.name}</button>
+            ))}
+          </div>
+        )}
+
+        {hasShortSearch ? (
+          <div className="catalog-state"><Search size={25} /><strong>Keep typing to search</strong><p>Enter at least two characters to find a movie.</p></div>
+        ) : (
+          <>
+          <MovieGrid
+            movies={visibleMovies}
+            isLoading={activeQuery.isLoading || activeQuery.isFetching && !activeQuery.data}
+            isError={activeQuery.isError}
+            errorMessage={errorMessage}
+            isEmpty={activeQuery.isSuccess && visibleMovies.length === 0}
+            onRetry={() => void activeQuery.refetch()}
+            onSelectMovie={setSelectedMovie}
+          />
+        {!hasShortSearch && activeQuery.hasNextPage && (
+          <div className="load-more-wrap"><button className="secondary-button load-more-button" onClick={() => void activeQuery.fetchNextPage()} disabled={activeQuery.isFetchingNextPage}>
+            {activeQuery.isFetchingNextPage ? "Loading more…" : "Load more movies"}
+          </button></div>
+        )}
+        {activeQuery.isFetchNextPageError && <p className="load-more-error" role="alert">Could not load more movies. <button onClick={() => void activeQuery.fetchNextPage()}>Try again</button></p>}
+        <MovieDetailsDialog movie={selectedMovie} onClose={() => setSelectedMovie(null)} onSelectMovie={setSelectedMovie} />
+          </>
+        )}
+        <p className="catalog-attribution">Movie data and images provided by TMDB. This product is not endorsed or certified by TMDB.</p>
       </section>
 
       <section className="watch-banner" id="watch-together">
@@ -82,7 +148,7 @@ export function App() {
       <footer className="footer">
         <span className="brand small"><span className="brand-mark"><Film size={16} /></span> movie<span className="brand-dot">.</span></span>
         <span>Made for watching together on Free4Talk.</span>
-        <span>{participant ? `Connected as ${participant.role}` : "Community movie nights"}</span>
+        <span>{participant ? `Room role: ${participant.role}` : "Community movie nights"}</span>
       </footer>
     </main>
   );
