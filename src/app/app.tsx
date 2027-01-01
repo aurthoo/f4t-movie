@@ -117,6 +117,7 @@ export function App() {
         {hasShortSearch ? (
           <div className="catalog-state"><Search size={25} /><strong>Keep typing to search</strong><p>Enter at least two characters to find a movie.</p></div>
         ) : (
+          <>
           <MovieGrid
             movies={visibleMovies}
             isLoading={activeQuery.isLoading || activeQuery.isFetching && !activeQuery.data}
@@ -133,6 +134,7 @@ export function App() {
         )}
         {activeQuery.isFetchNextPageError && <p className="load-more-error" role="alert">Could not load more movies. <button onClick={() => void activeQuery.fetchNextPage()}>Try again</button></p>}
         <MovieDetailsDialog movie={selectedMovie} onClose={() => setSelectedMovie(null)} onSelectMovie={setSelectedMovie} />
+          </>
         )}
         <p className="catalog-attribution">Movie data and images provided by TMDB. This product is not endorsed or certified by TMDB.</p>
       </section>
