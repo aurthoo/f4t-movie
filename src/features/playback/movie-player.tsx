@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, PlayCircle } from "lucide-react";
 import { getAuthorizedMediaHosts, getPlaybackProvider, validatePlaybackSource, type PlaybackSource } from "../../integrations/playback";
 import type { DisplayMode } from "../../integrations/free4talk/types";
+import { useWatchPartyMediaSync } from "../watch-room/use-watch-party-media-sync";
 
 interface MoviePlayerProps {
   source: PlaybackSource;
@@ -17,12 +18,13 @@ export function MoviePlayer({ source, displayMode, allowedHosts = getAuthorizedM
   const validation = useMemo(() => validatePlaybackSource(source, allowedHosts), [source, allowedHosts]);
   const provider = getPlaybackProvider(source.providerId);
   const supported = Boolean(provider?.supports(source));
+  const sync = useWatchPartyMediaSync(videoRef, source.movieId, displayMode);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
-    video.muted = displayMode === "MINIMIZED";
-    if (displayMode === "MINIMIZED") video.pause();
+    if (!video || displayMode !== "MINIMIZED") return;
+    video.muted = true;
+    video.pause();
   }, [displayMode]);
 
   if (!validation.valid) {
@@ -46,12 +48,22 @@ export function MoviePlayer({ source, displayMode, allowedHosts = getAuthorizedM
           onCanPlay={() => { setIsReady(true); setHasPlaybackError(false); }}
           onError={() => setHasPlaybackError(true)}
           onEmptied={() => setIsReady(false)}
+          onPlay={sync.onPlay}
+          onPause={sync.onPause}
+          onSeeked={sync.onSeeked}
+          onTimeUpdate={sync.onTimeUpdate}
         >
           Your browser does not support HTML5 video.
         </video>
         {!isReady && !hasPlaybackError && <div className="player-overlay" aria-hidden="true"><PlayCircle size={38} /></div>}
+        {sync.needsUserGesture && displayMode !== "MINIMIZED" && (
+          <button type="button" className="player-resume-button" onClick={() => void sync.resumePlayback()}>
+            <PlayCircle size={19} /> Tap to resume synchronized playback
+          </button>
+        )}
         {hasPlaybackError && <div className="player-error" role="alert"><AlertCircle size={18} /><span>Unable to play this source. Try another authorized source.</span></div>}
       </div>
+      {sync.isMatchingRoom && <p className="player-sync-status" role="status">Watch party synchronization is active for this title.</p>}
       <p className="player-rights">Playback source: {source.label}. Rights evidence: <a href={source.rights.evidenceUrl} target="_blank" rel="noreferrer">view documentation</a>.</p>
     </section>
   );
