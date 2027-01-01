@@ -1,6 +1,4 @@
 import type { Participant } from "../../integrations/free4talk/types";
-import type { PlaybackState } from "./protocol";
-
 export type RosterLifecycleAction = "NONE" | "LOCAL_LEFT" | "OWNER_LEFT" | "BROADCAST_SNAPSHOT";
 
 export function getRosterLifecycleAction(input: {
@@ -18,9 +16,11 @@ export function getRosterLifecycleAction(input: {
   return input.participants.some((item) => item.role === "OWNER") ? "NONE" : "OWNER_LEFT";
 }
 
-export function shouldAdoptOwnerSession(
-  current: PlaybackState | null,
-  incoming: PlaybackState
-): boolean {
-  return current === null || incoming.updatedAt >= current.updatedAt;
+export function shouldAdoptOwnerSession(input: {
+  currentSessionId: string | null;
+  incomingSessionId: string;
+  retiredSessionIds: ReadonlySet<string>;
+}): boolean {
+  return input.incomingSessionId !== input.currentSessionId
+    && !input.retiredSessionIds.has(input.incomingSessionId);
 }
