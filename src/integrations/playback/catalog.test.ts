@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPlaybackSourcesForMovie, playbackCatalog, resolvePlaybackSourceById } from "./catalog";
+import { getPlaybackSourcesForMovie, parsePlaybackCatalog, playbackCatalog, resolvePlaybackSourceById } from "./catalog";
 
 describe("resolvePlaybackSourceById", () => {
   const sources = [{ id: "source-a" }, { id: "source-b" }];
@@ -31,6 +31,12 @@ describe("curated playback catalog", () => {
 
   it("does not expose the source when its exact media host is not approved", () => {
     expect(getPlaybackSourcesForMovie(10378, ["media.example.org"]).status).toBe("unavailable");
+  });
+
+  it("validates the complete catalog against its strict rights and attribution schema", () => {
+    expect(parsePlaybackCatalog(playbackCatalog)).toHaveLength(1);
+    expect(playbackCatalog[0].rights.permissionScope).toBe("streaming-and-embedding");
+    expect(playbackCatalog[0].rights.reviewNotes.length).toBeGreaterThan(20);
   });
 
   it("keeps catalog IDs unique", () => {
