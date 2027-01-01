@@ -27,9 +27,15 @@ Version 1 snapshots are rejected. All clients in a room must run a compatible ve
 - Only host-authored `STATE` snapshots are accepted by guests. Sender identity is verified against the current Free4Talk participant roster.
 - Messages from participants outside the current roster, stale revisions, or another session are rejected.
 
-## Late-join and reconnect recovery
+## Reconnect behavior
 
-A newly joined or reconnected guest needs the owner's latest full snapshot, not a delta. The owner re-broadcasts the latest snapshot when the participant roster changes. Because the selected source ID is part of that full snapshot, late joiners receive the same source selection as existing guests. The guest resolves that ID against its own reviewed catalog before rendering a player.
+- The owner broadcasts the latest full snapshot whenever the participant roster changes and when the watch-room controller initializes with an already active owner session.
+- Full snapshots contain the selected source ID, so reconnecting and late-joining guests restore the exact host-selected source.
+- An empty roster update is treated as transient; it does not end a session.
+- If a guest remains in the room but the owner is temporarily absent from a non-empty roster, the guest enters a recoverable waiting state. The current movie/session snapshot is retained, and the player is unmounted locally while waiting.
+- When the owner returns, the next owner-authored full snapshot restores ACTIVE state and playback synchronization.
+- Only an authenticated owner-authored `END` message terminates the guest session. A roster omission alone is not proof of permanent owner departure.
+- If the guest itself disappears from the current roster, its local session is closed.
 
 ## Transport and security limitations
 
