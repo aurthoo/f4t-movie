@@ -1,6 +1,6 @@
 # Free4Talk Movie
 
-A frontend-first movie discovery and synchronized watch-party app designed to run inside the Free4Talk external-app iframe.
+A frontend-first movie discovery and playback app that works as a standalone GitHub Pages site or as a synchronized watch-party app inside the Free4Talk external-app iframe.
 
 > Current status: Free4Talk platform bridge and TMDB-powered movie discovery are implemented. A rights-aware HTML5 playback adapter and reviewed catalog boundary are implemented. The curated catalog currently contains no playable titles; synchronized watch-party sessions remain upcoming.
 
@@ -50,7 +50,7 @@ This repository is `aurthoo/f4t-movie`; the production Vite base path is `/f4t-m
 
 CI runs on `main`, `develop`, and pull requests. Development commits belong on `develop`; do not deploy from `develop`.
 
-## Free4Talk integration
+## Viewing modes\n\nThe published site works directly in a browser without Free4Talk. When embedded in a Free4Talk room, the room owner can start a watch party and watch alone; guests in the room follow the owner-authoritative playback state. See [docs/VIEWING-MODES.md](docs/VIEWING-MODES.md) for the behavior and real-client verification checklist.\n\n## Free4Talk integration
 
 The parent origin is exactly `https://www.free4talk.com`. The bridge validates both `event.source === window.parent` and `event.origin`, registers its message listener before sending `{ cmd: "READY" }`, validates inbound payloads, and exposes a typed subscription boundary for feature modules.
 
