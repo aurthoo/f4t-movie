@@ -1,6 +1,5 @@
 import { playbackCatalogSchema, type PlaybackCatalogEntry } from "./catalog-schema";
 import { validatePlaybackSource } from "./security";
-import type { PlaybackSource } from "./types";
 
 /**
  * Static, review-controlled catalog. Keep empty until individual titles have
@@ -27,8 +26,12 @@ export function getPlaybackSourcesForMovie(
 
   const candidates = catalog.filter((entry) => entry.movieId === movieId);
   const sources = candidates.filter((entry) => {
-    const validation = validatePlaybackSource(entry as PlaybackSource, allowedHosts);
-    return validation.valid && entry.rights.permissionScope !== undefined;
+    // Validate the playback fields separately; catalog-only review metadata
+    // must not be passed into the strict runtime playback-source schema.
+    const { permissionScope: _scope, reviewNotes: _notes, reviewedBy: _reviewer, ...rights } = entry.rights;
+    const { rights: _catalogRights, ...sourceFields } = entry;
+    const validation = validatePlaybackSource({ ...sourceFields, rights }, allowedHosts);
+    return validation.valid;
   });
 
   return sources.length > 0
