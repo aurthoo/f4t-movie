@@ -3,23 +3,28 @@ import { Pause, Play, Radio, RotateCcw, Users } from "lucide-react";
 import { useFree4TalkStore } from "../../integrations/free4talk/store";
 import { endWatchParty, requestPlaybackChange, startWatchParty } from "./controller";
 import { useWatchRoomStore } from "./store";
+import { getWatchRoomReadiness, getWatchRoomReadinessMessage } from "./readiness";
 
 interface Props { movieId: number; title: string; }
 
 export function WatchPartyPanel({ movieId, title }: Props) {
   const participant = useFree4TalkStore((state) => state.participant);
+  const ready = useFree4TalkStore((state) => state.ready);
+  const participants = useFree4TalkStore((state) => state.participants);
   const room = useWatchRoomStore();
+  const readiness = getWatchRoomReadiness({ ready, participant, participants });
+  const readinessMessage = getWatchRoomReadinessMessage(readiness);
   const [seekValue, setSeekValue] = useState("0");
   const isOwner = participant?.role === "OWNER";
 
   if (!room.sessionId || !room.playback) {
     return <section className="watch-party-panel" aria-label="Watch party">
       <div className="watch-party-heading"><Radio size={18} /><div><strong>Watch together</strong><span>Start a shared room for this movie.</span></div></div>
-      <button className="primary-button watch-party-action" disabled={!isOwner} onClick={() => startWatchParty(movieId)}>
-        <Users size={16} /> {isOwner ? "Start watch party" : "Waiting for room owner"}
+      <button className="primary-button watch-party-action" disabled={!isOwner || readiness !== "READY"} onClick={() => startWatchParty(movieId)}>
+        <Users size={16} /> {isOwner ? (readiness === "READY" ? "Start watch party" : "Preparing Free4Talk room…") : "Waiting for room owner"}
       </button>
       {room.lastError && <p className="watch-party-error" role="alert">{room.lastError}</p>}
-      {!participant && <p className="watch-party-note">Open this app inside a Free4Talk room to start a watch party.</p>}
+      {readinessMessage && <p className="watch-party-note" role="status">{readinessMessage}</p>}
     </section>;
   }
 
