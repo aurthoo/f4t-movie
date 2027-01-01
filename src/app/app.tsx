@@ -46,12 +46,12 @@ export function App() {
         <nav className="main-nav" aria-label="Main navigation">
           <a className="active" href="#home">Discover</a>
           <a href="#catalog">Movies</a>
-          <a href="#watch-together">Watch Together</a>
+          {connected && <a href="#watch-together">Watch Together</a>}
         </nav>
         <div className="topbar-actions">
           <div className="connection-pill">
             <span className={`status-dot ${connected ? "is-online" : ""}`} />
-            {connected ? "Room connected" : "Preview mode"}
+            {connected ? "Room connected" : "Standalone site"}
           </div>
         </div>
       </header>
@@ -60,14 +60,14 @@ export function App() {
         <div className="hero-content">
           <div className="eyebrow"><Sparkles size={14} /> YOUR NEXT MOVIE NIGHT</div>
           <h1>Great movies.<br /><span>Better together.</span></h1>
-          <p>Discover stories worth sharing and get ready for a synchronized movie night with everyone in your Free4Talk room.</p>
+          <p>{connected ? "Discover a movie and watch it in your room. The host can start playback solo; guests can follow the shared session." : "Browse movies and watch directly on this site. Free4Talk is optional—open the app inside a room whenever you want to watch together."}</p>
           <div className="hero-actions">
             <button className="primary-button" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}>
               <Play size={17} fill="currentColor" /> Explore movies
             </button>
-            <button className="secondary-button" onClick={() => window.dispatchEvent(new CustomEvent("movie:create-room"))}>
+            {connected && participant?.role === "OWNER" && <button className="secondary-button" onClick={() => window.dispatchEvent(new CustomEvent("movie:create-room"))}>
               <Users size={17} /> Start a watch party
-            </button>
+            </button>}
           </div>
           <div className="hero-meta"><span className="meta-line" /> CURATED FOR SHARED MOMENTS</div>
         </div>
@@ -139,15 +139,15 @@ export function App() {
         <p className="catalog-attribution">Movie data and images provided by TMDB. This product is not endorsed or certified by TMDB.</p>
       </section>
 
-      <section className="watch-banner" id="watch-together">
+      {connected && <section className="watch-banner" id="watch-together">
         <div className="watch-icon"><Users size={25} /></div>
         <div><span className="section-kicker">THE BEST SEAT IS A SHARED ONE</span><h2>Make it a movie night.</h2><p>Start a room, invite your Free4Talk friends, and watch in sync.</p></div>
         <button className="primary-button" onClick={() => window.dispatchEvent(new CustomEvent("movie:create-room"))}>Create watch party <span>→</span></button>
-      </section>
+      </section>}
 
       <footer className="footer">
         <span className="brand small"><span className="brand-mark"><Film size={16} /></span> movie<span className="brand-dot">.</span></span>
-        <span>Made for watching together on Free4Talk.</span>
+        <span>{connected ? "Made for watching together on Free4Talk." : "Standalone movie discovery and playback."}</span>
         <span>{participant ? `Room role: ${participant.role}` : "Community movie nights"}</span>
       </footer>
     </main>
