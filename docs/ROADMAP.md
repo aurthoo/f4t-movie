@@ -1,11 +1,15 @@
 # Implementation Roadmap
 
-## P0 — Foundation
+## P0 — Foundation and platform integration
 - [x] React, TypeScript, Vite application foundation
 - [x] Cinematic responsive visual shell
-- [x] Initial Free4Talk parent message listener and origin validation
-- [ ] Complete typed Free4Talk protocol and lifecycle handling
-- [ ] Mock Free4Talk parent harness for tests
+- [x] Repository metadata and GitHub Pages base path aligned to `f4t-movie`
+- [x] Typed and validated Free4Talk parent protocol boundary
+- [x] Parent source + origin validation
+- [x] Room-message subscription API with host-authoritative sender metadata
+- [x] Unit coverage for bridge trust boundary and event routing
+- [ ] Generate and commit Bun lockfile; verify CI on GitHub Actions
+- [ ] Real Free4Talk iframe lifecycle verification
 
 ## P0 — Discovery
 - [ ] Metadata provider interface
