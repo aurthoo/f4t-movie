@@ -10,6 +10,13 @@ let unsubscribeHost: (() => void) | null = null;
 const handledRequests = new Set<string>();
 const retiredSessions = new Set<string>();
 
+function retireSession(sessionId: string): void {
+  retiredSessions.add(sessionId);
+  if (retiredSessions.size > 100) {
+    retiredSessions.delete(retiredSessions.values().next().value as string);
+  }
+}
+
 function createEphemeralId(): string {
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
@@ -132,7 +139,7 @@ export function initializeWatchRoomController(): void {
           incomingSessionId: message.sessionId,
           retiredSessionIds: retiredSessions
         })) return;
-        if (room.sessionId) retiredSessions.add(room.sessionId);
+        if (room.sessionId) retireSession(room.sessionId);
         handledRequests.clear();
         room.applySnapshot(message.sessionId, message.revision, message.state);
         return;
