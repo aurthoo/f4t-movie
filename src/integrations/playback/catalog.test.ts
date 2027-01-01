@@ -26,7 +26,12 @@ describe("playback catalog", () => {
   });
 
   it("rejects entries missing a permission scope or review notes", () => {
-    const { permissionScope: _scope, reviewNotes: _notes, ...rights } = approvedEntry.rights;
+    const rights = {
+      status: approvedEntry.rights.status,
+      evidenceUrl: approvedEntry.rights.evidenceUrl,
+      reviewedAt: approvedEntry.rights.reviewedAt,
+      territories: approvedEntry.rights.territories,
+    };
     expect(() => parsePlaybackCatalog([{ ...approvedEntry, rights }])).toThrow();
   });
 
