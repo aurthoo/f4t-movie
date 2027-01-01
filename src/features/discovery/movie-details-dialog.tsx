@@ -15,9 +15,44 @@ export function MovieDetailsDialog({ movie, onClose, onSelectMovie }: Props) {
 
   useEffect(() => {
     if (!movie) return;
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    const previousActiveElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    const dialog = document.querySelector<HTMLElement>(".details-dialog");
+    const closeButton = dialog?.querySelector<HTMLButtonElement>(".details-close");
+    document.body.style.overflow = "hidden";
+    closeButton?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab" || !dialog) return;
+      const focusable = [...dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )].filter((element) => element.offsetParent !== null);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousActiveElement?.focus();
+    };
   }, [movie, onClose]);
 
   if (!movie) return null;
@@ -25,7 +60,7 @@ export function MovieDetailsDialog({ movie, onClose, onSelectMovie }: Props) {
   const backdrop = getTmdbImageUrl(item?.backdropPath ?? movie.backdropPath, "w780");
   return (
     <div className="details-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="details-dialog" role="dialog" aria-modal="true" aria-labelledby="movie-details-title">
+      <section className="details-dialog" role="dialog" aria-modal="true" aria-labelledby="movie-details-title" tabIndex={-1}>
         <button className="details-close" onClick={onClose} aria-label="Close movie details"><X size={20} /></button>
         {backdrop && <div className="details-backdrop-image" style={{ backgroundImage: `linear-gradient(0deg,#111 0%,#1119 65%,#1113),url("${backdrop}")` }} />}
         <div className="details-content">
@@ -40,7 +75,7 @@ export function MovieDetailsDialog({ movie, onClose, onSelectMovie }: Props) {
           </div>
           <div className="details-genres">{(item?.genres ?? []).map((genre) => <span key={genre.id}>{genre.name}</span>)}</div>
           <h3>Overview</h3>
-          <p className="details-overview">{item?.overview || movie.overview || "No synopsis is available for this title."}</p>
+          <p className="details-overview" id="movie-details-overview">{item?.overview || movie.overview || "No synopsis is available for this title."}</p>
           <PlaybackSourcePanel movieId={movie.id} title={item?.title ?? movie.title} displayMode={displayMode} />
           {item?.homepage && <a className="details-homepage" href={item.homepage} target="_blank" rel="noreferrer">Official movie website <ExternalLink size={13} /></a>}
           <div className="details-recommendations">
