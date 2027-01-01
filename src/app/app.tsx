@@ -5,6 +5,7 @@ import { MovieCatalogError, type Movie } from "../integrations/metadata";
 import { useMovieGenres, useMovieSearch, useTrendingMovies } from "../features/discovery/hooks";
 import { MovieGrid } from "../features/discovery/movie-grid";
 import { MovieDetailsDialog } from "../features/discovery/movie-details-dialog";
+import { GuestWatchView } from "../features/watch-room/guest-watch-view";
 
 export function App() {
   const { connected, participant, displayMode } = useFree4TalkStore();
@@ -30,6 +31,8 @@ export function App() {
     : activeQuery.error instanceof Error
       ? activeQuery.error.message
       : undefined;
+
+  if (connected && participant?.role === "GUEST") return <GuestWatchView />;
 
   const clearSearch = () => {
     setSearch("");
