@@ -51,8 +51,11 @@
 - [x] Guest playback requests and owner snapshot broadcasts
 - [x] Full snapshot replay when the participant roster changes
 - [x] Bounded in-memory request de-duplication
-- [ ] Connect room state to the actual HTML5 media element and verify end-to-end playback
-- [ ] Drift correction and periodic full-state snapshots in the live session
+- [x] Connect owner media-element play, pause, seek, and progress events to authoritative room snapshots
+- [x] Apply shared state to HTML5 players with autoplay-rejection recovery
+- [x] Correct playback drift only when it exceeds the 1.25-second threshold
+- [x] Throttle owner progress snapshots to avoid flooding the Free4Talk message channel
+- [ ] Verify synchronized playback end-to-end with two real Free4Talk clients
 - [ ] Durable reconnect recovery and explicit owner departure handling
 
 ## P1 — Social features
@@ -64,7 +67,7 @@
 ## P1 — Release hardening
 - [ ] Cross-browser and mobile tests
 - [ ] Security and protocol abuse tests
-- [ ] Minimized-mode audio mute
+- [x] Minimized-mode media pause and audio mute with prior mute preference restoration
 - [ ] Performance and accessibility review
 - [ ] Licensing review
 - [ ] Free4Talk App Store submission
