@@ -18,9 +18,23 @@ export function getRosterLifecycleAction(input: {
   const localPresent = input.participants.some((item) => item.id === input.localParticipantId);
   if (!localPresent) return "LOCAL_LEFT";
   if (input.localRole === "OWNER") return "BROADCAST_SNAPSHOT";
-  // A roster omission can be transient during reconnect. Only an explicit,
-  // owner-authored END message is authoritative proof that the party ended.
   return input.participants.some((item) => item.role === "OWNER") ? "NONE" : "OWNER_MISSING";
+}
+
+export function canRestoreFromOwnerSnapshot(input: {
+  isGuest: boolean;
+  isWaiting: boolean;
+  currentSessionId: string | null;
+  incomingSessionId: string;
+  currentRevision: number;
+  incomingRevision: number;
+  senderIsOwner: boolean;
+}): boolean {
+  return input.isGuest
+    && input.isWaiting
+    && input.senderIsOwner
+    && input.currentSessionId === input.incomingSessionId
+    && input.incomingRevision >= input.currentRevision;
 }
 
 export function shouldAdoptOwnerSession(input: {
