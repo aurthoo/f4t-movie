@@ -16,6 +16,7 @@ export function useWatchPartyMediaSync(
   const playback = useWatchRoomStore((state) => state.playback);
   const sessionId = useWatchRoomStore((state) => state.sessionId);
   const lastProgressBroadcast = useRef(0);
+  const mutedBeforeMinimize = useRef<boolean | null>(null);
   const [needsUserGesture, setNeedsUserGesture] = useState(false);
   const isOwner = participant?.role === "OWNER";
   const isMatchingRoom = Boolean(sessionId && playback && playback.movieId === movieId);
@@ -34,9 +35,14 @@ export function useWatchPartyMediaSync(
 
     if (plan.action === "MUTE_AND_PAUSE") {
       // Free4Talk requires all app audio to stop while the app is minimized.
+      if (mutedBeforeMinimize.current === null) mutedBeforeMinimize.current = video.muted;
       video.muted = true;
       video.pause();
       return;
+    }
+    if (mutedBeforeMinimize.current !== null) {
+      video.muted = mutedBeforeMinimize.current;
+      mutedBeforeMinimize.current = null;
     }
     if (plan.action === "NONE") return;
 
