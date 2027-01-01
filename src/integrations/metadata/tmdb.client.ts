@@ -1,5 +1,5 @@
 import { tmdbGenreListSchema, tmdbMovieDetailsSchema, tmdbMoviePageSchema } from "./tmdb.schema";
-import { MovieCatalogError, type Movie, type MovieCatalogProvider, type MovieDetails, type MovieGenre, type MoviePage } from "./types";
+import { MovieCatalogError, type Movie, type MovieCatalogProvider, type MovieDetails, type MoviePage } from "./types";
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY?.trim();
