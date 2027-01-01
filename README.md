@@ -58,7 +58,7 @@ The app must be tested in a real room. A local preview is not evidence that plat
 
 ## Movie metadata
 
-See [docs/MOVIE-METADATA.md](docs/MOVIE-METADATA.md) for metadata provider architecture, API setup, caching, and attribution. See [docs/PLAYBACK-PROVIDERS.md](docs/PLAYBACK-PROVIDERS.md) for the rights-aware player contract and host allowlist. See [docs/PLAYBACK-CATALOG.md](docs/PLAYBACK-CATALOG.md) for title-level source review requirements. TMDB metadata does not grant movie playback rights.
+See [docs/MOVIE-METADATA.md](docs/MOVIE-METADATA.md) for metadata provider architecture, API setup, caching, and attribution. See [docs/PLAYBACK-PROVIDERS.md](docs/PLAYBACK-PROVIDERS.md) for the rights-aware player contract and host allowlist. See [docs/PLAYBACK-CATALOG.md](docs/PLAYBACK-CATALOG.md) for title-level source review requirements. See [docs/MOBILE-UX.md](docs/MOBILE-UX.md) for mobile-first breakpoints, accessibility behavior, and the responsive QA matrix. TMDB metadata does not grant movie playback rights.
 
 ## Streaming and licensing
 
