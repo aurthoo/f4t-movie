@@ -22,6 +22,10 @@ export function evaluateWatchRoomMessage(input: {
   const { message, senderId, local, sessionId, currentRevision, participants } = input;
   if (message.sessionId !== sessionId) return { accepted: false, reason: "WRONG_SESSION" };
 
+  const localParticipant = participants.find((participant) => participant.id === local.participantId);
+  if (!localParticipant) return { accepted: false, reason: "NOT_IN_ROOM" };
+  if (localParticipant.role !== local.role) return { accepted: false, reason: "NOT_AUTHORIZED" };
+
   const sender = participants.find((participant) => participant.id === senderId);
   if (!sender) return { accepted: false, reason: "NOT_IN_ROOM" };
 
