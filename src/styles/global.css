@@ -1056,6 +1056,13 @@ button {
   text-underline-offset: 2px;
 }
 
+.player-attribution {
+  margin: 6px 0 0;
+  color: #a9a2a8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 
 /* Mobile-first layout and touch ergonomics */
 html {
