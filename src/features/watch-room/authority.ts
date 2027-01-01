@@ -9,6 +9,7 @@ export interface WatchRoomIdentity {
 export type MessageDecision =
   | { accepted: true; kind: "STATE"; revision: number; state: PlaybackState }
   | { accepted: true; kind: "REQUEST"; requestId: string; request: PlaybackRequest }
+  | { accepted: true; kind: "END"; reason: "OWNER_ENDED" | "OWNER_LEFT" }
   | { accepted: false; reason: "NOT_IN_ROOM" | "NOT_AUTHORIZED" | "STALE_STATE" | "WRONG_SESSION" };
 
 export function evaluateWatchRoomMessage(input: {
@@ -28,6 +29,13 @@ export function evaluateWatchRoomMessage(input: {
 
   const sender = participants.find((participant) => participant.id === senderId);
   if (!sender) return { accepted: false, reason: "NOT_IN_ROOM" };
+
+  if (message.type === "END") {
+    if (sender.role !== "OWNER" || local.role !== "GUEST") {
+      return { accepted: false, reason: "NOT_AUTHORIZED" };
+    }
+    return { accepted: true, kind: "END", reason: message.reason };
+  }
 
   if (message.type === "STATE") {
     if (sender.role !== "OWNER" || local.role !== "GUEST") {
