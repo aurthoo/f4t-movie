@@ -1,14 +1,16 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { Film, Search, Users, Play, Sparkles, X } from "lucide-react";
 import { useFree4TalkStore } from "../integrations/free4talk/store";
-import { MovieCatalogError } from "../integrations/metadata";
+import { MovieCatalogError, type Movie } from "../integrations/metadata";
 import { useMovieGenres, useMovieSearch, useTrendingMovies } from "../features/discovery/hooks";
 import { MovieGrid } from "../features/discovery/movie-grid";
+import { MovieDetailsDialog } from "../features/discovery/movie-details-dialog";
 
 export function App() {
   const { connected, participant, displayMode } = useFree4TalkStore();
   const [search, setSearch] = useState("");
   const [selectedGenre, setSelectedGenre] = useState<number | null>(null);
+  const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
   const deferredSearch = useDeferredValue(search);
   const isSearching = deferredSearch.trim().length >= 2;
   const hasShortSearch = search.trim().length > 0 && search.trim().length < 2;
@@ -19,9 +21,9 @@ export function App() {
   const activeQuery = isSearching ? searchQuery : trendingQuery;
 
   const visibleMovies = useMemo(() => {
-    const movies = activeQuery.data?.results ?? [];
+    const movies = activeQuery.data?.pages.flatMap((page) => page.results) ?? [];
     return selectedGenre === null ? movies : movies.filter((movie) => movie.genreIds.includes(selectedGenre));
-  }, [activeQuery.data?.results, selectedGenre]);
+  }, [activeQuery.data?.pages, selectedGenre]);
 
   const errorMessage = activeQuery.error instanceof MovieCatalogError
     ? activeQuery.error.message
@@ -122,7 +124,15 @@ export function App() {
             errorMessage={errorMessage}
             isEmpty={activeQuery.isSuccess && visibleMovies.length === 0}
             onRetry={() => void activeQuery.refetch()}
+            onSelectMovie={setSelectedMovie}
           />
+        {!hasShortSearch && activeQuery.hasNextPage && (
+          <div className="load-more-wrap"><button className="secondary-button load-more-button" onClick={() => void activeQuery.fetchNextPage()} disabled={activeQuery.isFetchingNextPage}>
+            {activeQuery.isFetchingNextPage ? "Loading more…" : "Load more movies"}
+          </button></div>
+        )}
+        {activeQuery.isFetchNextPageError && <p className="load-more-error" role="alert">Could not load more movies. <button onClick={() => void activeQuery.fetchNextPage()}>Try again</button></p>}
+        <MovieDetailsDialog movie={selectedMovie} onClose={() => setSelectedMovie(null)} onSelectMovie={setSelectedMovie} />
         )}
         <p className="catalog-attribution">Movie data and images provided by TMDB. This product is not endorsed or certified by TMDB.</p>
       </section>
