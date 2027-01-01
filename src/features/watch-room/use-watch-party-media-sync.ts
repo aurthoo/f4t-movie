@@ -3,8 +3,8 @@ import { useFree4TalkStore } from "../../integrations/free4talk/store";
 import type { DisplayMode } from "../../integrations/free4talk/types";
 import { publishPlaybackFromMedia } from "./controller";
 import { useWatchRoomStore } from "./store";
+import { getMediaSyncPlan } from "./sync-policy";
 
-const DRIFT_CORRECTION_SECONDS = 1.25;
 const PROGRESS_BROADCAST_INTERVAL_MS = 2_500;
 
 export function useWatchPartyMediaSync(
@@ -24,26 +24,32 @@ export function useWatchPartyMediaSync(
     const video = videoRef.current;
     if (!video) return;
 
-    if (displayMode === "MINIMIZED") {
+    const plan = getMediaSyncPlan({
+      displayMode,
+      playback: isMatchingRoom ? playback : null,
+      movieId,
+      currentTime: video.currentTime,
+      paused: video.paused,
+    });
+
+    if (plan.action === "MUTE_AND_PAUSE") {
       // Free4Talk requires all app audio to stop while the app is minimized.
       video.muted = true;
       video.pause();
       return;
     }
+    if (plan.action === "NONE") return;
 
-    if (!isMatchingRoom || !playback) return;
-
-    video.playbackRate = playback.playbackRate;
-    const drift = Math.abs(video.currentTime - playback.currentTime);
-    if (drift > DRIFT_CORRECTION_SECONDS) {
+    video.playbackRate = plan.playbackRate;
+    if (plan.seekTo !== undefined) {
       try {
-        video.currentTime = playback.currentTime;
+        video.currentTime = plan.seekTo;
       } catch {
         // Some media providers do not expose a seekable range immediately.
       }
     }
 
-    if (playback.status === "PAUSED") {
+    if (plan.action === "PAUSE") {
       video.pause();
       setNeedsUserGesture(false);
       return;
