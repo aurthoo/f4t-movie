@@ -10,6 +10,8 @@ export const playbackCatalogEntrySchema = playbackSourceSchema.extend({
     permissionScope: z.enum(["streaming-and-embedding", "streaming-only"]),
     reviewNotes: z.string().min(20).max(2000),
     reviewedBy: z.string().min(2).max(120),
+    licenseUrl: z.string().url().refine((value) => new URL(value).protocol === "https:"),
+    attributionText: z.string().min(10).max(500),
   }).strict(),
 }).strict();
 
