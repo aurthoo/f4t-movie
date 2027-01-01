@@ -8,6 +8,7 @@ import { getRosterLifecycleAction, shouldAdoptOwnerSession } from "./lifecycle";
 
 let unsubscribeMessages: (() => void) | null = null;
 let unsubscribeHost: (() => void) | null = null;
+let unsubscribePageHide: (() => void) | null = null;
 const retiredSessions = new Set<string>();
 
 function retireSession(sessionId: string): void {
@@ -79,9 +80,7 @@ export function selectPlaybackSource(sourceId: string): boolean {
   const room = useWatchRoomStore.getState();
   if (host.participant?.role !== "OWNER" || !room.sessionId || !room.playback) return false;
   const catalog = getPlaybackSourcesForMovie(room.playback.movieId, getAuthorizedMediaHosts());
-  if (catalog.status !== "available" || !catalog.sources.some((source) => source.id === sourceId)) {
-    return false;
-  }
+  if (catalog.status !== "available" || !catalog.sources.some((source) => source.id === sourceId)) return false;
   if (room.playback.sourceId === sourceId) return true;
   publishOwnerState({ ...room.playback, sourceId, updatedAt: Date.now() });
   return true;
@@ -90,15 +89,11 @@ export function selectPlaybackSource(sourceId: string): boolean {
 export function requestPlaybackChange(request: PlaybackRequest): boolean {
   const host = useFree4TalkStore.getState();
   const room = useWatchRoomStore.getState();
-  if (!room.sessionId || !host.participant) return false;
-  // Only the room owner may issue playback commands; guests are strictly view-only.
-  if (host.participant.role !== "OWNER") return false;
-  if (!room.playback) return false;
+  if (!room.sessionId || host.participant?.role !== "OWNER" || !room.playback) return false;
   publishOwnerState(applyPlaybackRequest(room.playback, request));
   return true;
 }
 
-/** Publish a media-element event as the next owner-authoritative room snapshot. */
 export function publishPlaybackFromMedia(
   movieId: number,
   status: PlaybackState["status"],
@@ -107,19 +102,9 @@ export function publishPlaybackFromMedia(
 ): boolean {
   const host = useFree4TalkStore.getState();
   const room = useWatchRoomStore.getState();
-  if (host.participant?.role !== "OWNER" || !room.sessionId || !room.playback || room.playback.movieId !== movieId) {
-    return false;
-  }
-  if (!Number.isFinite(currentTime) || currentTime < 0 || !Number.isFinite(playbackRate) || playbackRate <= 0) {
-    return false;
-  }
-  publishOwnerState({
-    ...room.playback,
-    status,
-    currentTime,
-    playbackRate,
-    updatedAt: Date.now()
-  });
+  if (host.participant?.role !== "OWNER" || !room.sessionId || !room.playback || room.playback.movieId !== movieId) return false;
+  if (!Number.isFinite(currentTime) || currentTime < 0 || !Number.isFinite(playbackRate) || playbackRate <= 0) return false;
+  publishOwnerState({ ...room.playback, status, currentTime, playbackRate, updatedAt: Date.now() });
   return true;
 }
 
@@ -134,8 +119,6 @@ export function initializeWatchRoomController(): void {
     const room = useWatchRoomStore.getState();
     const message = parsed.data;
 
-    // A guest learns the ephemeral session ID and exact selected source from the
-    // current owner's first full snapshot, including after a late join.
     if (message.type === "STATE" && local.role === "GUEST") {
       const localMember = host.participants.find((item) => item.id === local.id && item.role === "GUEST");
       const owner = host.participants.find((item) => item.id === envelope.from && item.role === "OWNER");
@@ -173,7 +156,7 @@ export function initializeWatchRoomController(): void {
     }
 
     if (decision.kind === "STATE") {
-      room.applySnapshot(room.sessionId!, decision.revision, decision.state);
+      room.applySnapshot(room.sessionId, decision.revision, decision.state);
     }
   });
 
@@ -194,18 +177,22 @@ export function initializeWatchRoomController(): void {
       room.setError("You are no longer in the Free4Talk room. The watch party was closed locally.");
       return;
     }
-    if (action === "OWNER_LEFT") {
-      retireSession(room.sessionId);
-      room.reset();
-      room.setError("The room owner disconnected. This watch party has ended.");
+    if (action === "OWNER_MISSING") {
+      room.setConnectionWaiting();
       return;
     }
     if (action === "BROADCAST_SNAPSHOT") {
-      // Full snapshots include sourceId so late-joining guests resolve the
-      // same source instead of falling back to their local first source.
+      // Re-broadcast the full latest snapshot after every non-empty roster update.
       broadcastSnapshot();
     }
   });
+
+  // If the controller mounts after the room has already become active, send the
+  // current full snapshot so a newly initialized bridge does not miss recovery.
+  const host = useFree4TalkStore.getState();
+  if (host.participant?.role === "OWNER" && host.participants.some((item) => item.id === host.participant?.id)) {
+    broadcastSnapshot();
+  }
 
   if (typeof window !== "undefined") {
     const onPageHide = () => endWatchParty("OWNER_LEFT");
@@ -213,8 +200,6 @@ export function initializeWatchRoomController(): void {
     unsubscribePageHide = () => window.removeEventListener("pagehide", onPageHide);
   }
 }
-
-let unsubscribePageHide: (() => void) | null = null;
 
 export function endWatchParty(reason: "OWNER_ENDED" | "OWNER_LEFT" = "OWNER_ENDED"): void {
   const host = useFree4TalkStore.getState();
