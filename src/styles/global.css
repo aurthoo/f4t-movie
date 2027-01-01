@@ -1558,3 +1558,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .player-sync-status{margin:8px 0 0;color:#9fd4b5;font-size:11px}
 .player-rights{margin:8px 0 0;color:#88828a}
 .player-rights a{color:#e5a2a6;text-decoration:underline;text-underline-offset:3px}
+
+.watch-party-end{width:100%;justify-content:center;min-height:42px;border-color:#a94c4c66;color:#ffb0b0}
+.watch-party-end:hover{background:#7a292922}
