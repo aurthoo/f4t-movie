@@ -79,12 +79,9 @@ export function requestPlaybackChange(request: PlaybackRequest): boolean {
   if (!room.sessionId || !host.participant) return false;
   // Only the room owner may issue playback commands; guests are strictly view-only.
   if (host.participant.role !== "OWNER") return false;
-  if (host.participant.role === "OWNER") {
-    if (!room.playback) return false;
-    publishOwnerState(applyPlaybackRequest(room.playback, request));
-    return true;
-  }
-  return false;
+  if (!room.playback) return false;
+  publishOwnerState(applyPlaybackRequest(room.playback, request));
+  return true;
 }
 
 /** Publish a media-element event as the next owner-authoritative room snapshot. */
