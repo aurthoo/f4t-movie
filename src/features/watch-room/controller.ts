@@ -7,7 +7,6 @@ import { getRosterLifecycleAction, shouldAdoptOwnerSession } from "./lifecycle";
 
 let unsubscribeMessages: (() => void) | null = null;
 let unsubscribeHost: (() => void) | null = null;
-const handledRequests = new Set<string>();
 const retiredSessions = new Set<string>();
 
 function retireSession(sessionId: string): void {
@@ -58,7 +57,6 @@ export function startWatchParty(movieId: number): boolean {
     useWatchRoomStore.getState().setError("Waiting for the current participant list from Free4Talk.");
     return false;
   }
-  handledRequests.clear();
   retiredSessions.clear();
   const sessionId = createEphemeralId();
   const playback: PlaybackState = {
@@ -133,7 +131,6 @@ export function initializeWatchRoomController(): void {
           retiredSessionIds: retiredSessions
         })) return;
         if (room.sessionId) retireSession(room.sessionId);
-        handledRequests.clear();
         room.applySnapshot(message.sessionId, message.revision, message.state);
         return;
       }
@@ -152,7 +149,6 @@ export function initializeWatchRoomController(): void {
 
     if (decision.kind === "END") {
       retireSession(room.sessionId);
-      handledRequests.clear();
       room.reset();
       room.setError(decision.reason === "OWNER_ENDED"
         ? "The room owner ended this watch party."
@@ -162,14 +158,7 @@ export function initializeWatchRoomController(): void {
 
     if (decision.kind === "STATE") {
       room.applySnapshot(room.sessionId!, decision.revision, decision.state);
-      return;
     }
-
-    if (handledRequests.has(decision.requestId)) return;
-    handledRequests.add(decision.requestId);
-    if (handledRequests.size > 500) handledRequests.delete(handledRequests.values().next().value as string);
-    const next = applyPlaybackRequest(room.playback!, decision.request);
-    publishOwnerState(next);
   });
 
   unsubscribeHost = useFree4TalkStore.subscribe((state, previous) => {
@@ -187,14 +176,12 @@ export function initializeWatchRoomController(): void {
       retireSession(room.sessionId);
       room.reset();
       room.setError("You are no longer in the Free4Talk room. The watch party was closed locally.");
-      handledRequests.clear();
       return;
     }
     if (action === "OWNER_LEFT") {
       retireSession(room.sessionId);
       room.reset();
       room.setError("The room owner disconnected. This watch party has ended.");
-      handledRequests.clear();
       return;
     }
     if (action === "BROADCAST_SNAPSHOT") {
@@ -226,7 +213,6 @@ export function endWatchParty(reason: "OWNER_ENDED" | "OWNER_LEFT" = "OWNER_ENDE
   }
   retireSession(room.sessionId);
   room.reset();
-  handledRequests.clear();
 }
 
 export function disposeWatchRoomController(): void {
@@ -236,6 +222,5 @@ export function disposeWatchRoomController(): void {
   unsubscribeMessages = null;
   unsubscribeHost = null;
   unsubscribePageHide = null;
-  handledRequests.clear();
   retiredSessions.clear();
 }
