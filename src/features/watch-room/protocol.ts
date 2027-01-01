@@ -6,13 +6,15 @@ import { z } from "zod";
  * never from a field inside this payload.
  */
 export const WATCH_ROOM_NAMESPACE = "f4t-movie" as const;
-export const WATCH_ROOM_PROTOCOL_VERSION = 1 as const;
+export const WATCH_ROOM_PROTOCOL_VERSION = 2 as const;
 
 const sessionIdSchema = z.string().min(8).max(96);
 const requestIdSchema = z.string().min(8).max(96);
 
 export const playbackStateSchema = z.object({
   movieId: z.number().int().positive(),
+  /** Exact catalog source chosen by the host; null means no source selected. */
+  sourceId: z.string().min(1).max(128).nullable(),
   status: z.enum(["PLAYING", "PAUSED"]),
   currentTime: z.number().finite().min(0),
   playbackRate: z.number().finite().min(0.25).max(4),
