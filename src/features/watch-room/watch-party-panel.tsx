@@ -25,13 +25,7 @@ export function WatchPartyPanel({ movieId, title }: Props) {
 
   const playback = room.playback;
   const isCurrentMovie = playback.movieId === movieId;
-  const send = (action: "PLAY" | "PAUSE") => {
-    if (isOwner) {
-      requestPlaybackChange({ action });
-    } else {
-      requestPlaybackChange({ action });
-    }
-  };
+  const send = (action: "PLAY" | "PAUSE") => requestPlaybackChange({ action });
 
   return <section className="watch-party-panel" aria-label="Watch party controls">
     <div className="watch-party-heading"><Radio size={18} /><div><strong>Watch party active</strong><span>{isCurrentMovie ? title : `Movie ${playback.movieId} is active`} · {isOwner ? "Host" : "Guest"}</span></div><span className="watch-party-live">LIVE ROOM</span></div>
