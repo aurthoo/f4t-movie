@@ -5,6 +5,7 @@ import { useMovieDetails, useMovieRecommendations } from "./hooks";
 import { MovieCard } from "./movie-card";
 import { useFree4TalkStore } from "../../integrations/free4talk/store";
 import { PlaybackSourcePanel } from "../playback/playback-source-panel";
+import { WatchPartyPanel } from "../watch-room/watch-party-panel";
 
 interface Props { movie: Movie | null; onClose: () => void; onSelectMovie: (movie: Movie) => void; }
 
@@ -76,6 +77,7 @@ export function MovieDetailsDialog({ movie, onClose, onSelectMovie }: Props) {
           <div className="details-genres">{(item?.genres ?? []).map((genre) => <span key={genre.id}>{genre.name}</span>)}</div>
           <h3>Overview</h3>
           <p className="details-overview" id="movie-details-overview">{item?.overview || movie.overview || "No synopsis is available for this title."}</p>
+          <WatchPartyPanel movieId={movie.id} title={item?.title ?? movie.title} />
           <PlaybackSourcePanel movieId={movie.id} title={item?.title ?? movie.title} displayMode={displayMode} />
           {item?.homepage && <a className="details-homepage" href={item.homepage} target="_blank" rel="noreferrer">Official movie website <ExternalLink size={13} /></a>}
           <div className="details-recommendations">
