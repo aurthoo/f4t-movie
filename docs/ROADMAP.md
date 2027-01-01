@@ -65,18 +65,14 @@
 - [x] Apply shared state to HTML5 players with autoplay-rejection recovery
 - [x] Correct playback drift only when it exceeds the 1.25-second threshold
 - [x] Throttle owner progress snapshots to avoid flooding the Free4Talk message channel
-- [ ] Verify synchronized playback end-to-end with two real Free4Talk clients
-- [x] Explicit owner end-party message with owner-only authorization
-- [x] Owner page-exit notification and guest cleanup on owner departure
-- [x] Participant-roster lifecycle handling for local departure and owner disconnect
-- [x] Reject delayed snapshots from older owner sessions
-- [x] Owner snapshot replay on participant roster changes for reconnect recovery
 - [x] Host-only source selection validated against the rights-reviewed catalog and exact media-host allowlist
 - [x] Include source ID in every authoritative snapshot and clear it when the host changes movies
 - [x] Resolve the exact host-selected source for guests; never fall back to a different local source
 - [x] Late-join snapshots restore the host's selected source ID
-- [ ] Test source-selection and late-join recovery with two real Free4Talk clients
-- [ ] Verify reconnect and owner departure end-to-end with two real Free4Talk clients
+- [x] Keep guest session recoverable during temporary owner roster omission
+- [x] Re-broadcast active owner snapshot when the watch-room controller initializes
+- [ ] Verify synchronized playback end-to-end with two real Free4Talk clients
+- [ ] Verify reconnect, late-join, and owner departure end-to-end with two real Free4Talk clients
 - [ ] Durable reconnect recovery across full page reloads and browser restarts
 
 ## P1 — Social features
