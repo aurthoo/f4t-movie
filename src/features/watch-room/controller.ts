@@ -65,7 +65,12 @@ export function startWatchParty(movieId: number): boolean {
 export function requestPlaybackChange(request: PlaybackRequest): boolean {
   const host = useFree4TalkStore.getState();
   const room = useWatchRoomStore.getState();
-  if (!room.sessionId || !host.participant || host.participant.role !== "GUEST") return false;
+  if (!room.sessionId || !host.participant) return false;
+  if (host.participant.role === "OWNER") {
+    if (!room.playback) return false;
+    publishOwnerState(applyPlaybackRequest(room.playback, request));
+    return true;
+  }
   const targets = recipients();
   if (!targets.length) return false;
   return sendFree4TalkMessage(targets, createPlaybackRequest({
