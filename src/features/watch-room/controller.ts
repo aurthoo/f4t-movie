@@ -1,6 +1,6 @@
 import { subscribeToRoomMessages, sendFree4TalkMessage } from "../../integrations/free4talk";
 import { useFree4TalkStore } from "../../integrations/free4talk/store";
-import { createEndMessage, createPlaybackRequest, createStateMessage, parseWatchRoomMessage, type PlaybackRequest, type PlaybackState } from "./protocol";
+import { createEndMessage, createStateMessage, parseWatchRoomMessage, type PlaybackRequest, type PlaybackState } from "./protocol";
 import { applyPlaybackRequest, evaluateWatchRoomMessage } from "./authority";
 import { useWatchRoomStore } from "./store";
 import { getRosterLifecycleAction, shouldAdoptOwnerSession } from "./lifecycle";
@@ -77,18 +77,14 @@ export function requestPlaybackChange(request: PlaybackRequest): boolean {
   const host = useFree4TalkStore.getState();
   const room = useWatchRoomStore.getState();
   if (!room.sessionId || !host.participant) return false;
+  // Only the room owner may issue playback commands; guests are strictly view-only.
+  if (host.participant.role !== "OWNER") return false;
   if (host.participant.role === "OWNER") {
     if (!room.playback) return false;
     publishOwnerState(applyPlaybackRequest(room.playback, request));
     return true;
   }
-  const targets = recipients();
-  if (!targets.length) return false;
-  return sendFree4TalkMessage(targets, createPlaybackRequest({
-    sessionId: room.sessionId,
-    requestId: createEphemeralId(),
-    request
-  }));
+  return false;
 }
 
 /** Publish a media-element event as the next owner-authoritative room snapshot. */
