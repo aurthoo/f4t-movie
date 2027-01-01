@@ -32,7 +32,7 @@ export function App() {
       ? activeQuery.error.message
       : undefined;
 
-  if (connected && participant?.role === "GUEST") return <GuestWatchView />;
+  if (connected && participant?.role !== "OWNER") return <GuestWatchView />;
 
   const clearSearch = () => {
     setSearch("");
