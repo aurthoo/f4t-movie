@@ -28,9 +28,22 @@ export function getPlaybackSourcesForMovie(
   const sources = candidates.filter((entry) => {
     // Validate the playback fields separately; catalog-only review metadata
     // must not be passed into the strict runtime playback-source schema.
-    const { permissionScope: _scope, reviewNotes: _notes, reviewedBy: _reviewer, ...rights } = entry.rights;
-    const { rights: _catalogRights, ...sourceFields } = entry;
-    const validation = validatePlaybackSource({ ...sourceFields, rights }, allowedHosts);
+    const rights = {
+      status: entry.rights.status,
+      evidenceUrl: entry.rights.evidenceUrl,
+      reviewedAt: entry.rights.reviewedAt,
+      territories: entry.rights.territories,
+    };
+    const source = {
+      id: entry.id,
+      movieId: entry.movieId,
+      providerId: entry.providerId,
+      mediaUrl: entry.mediaUrl,
+      mimeType: entry.mimeType,
+      label: entry.label,
+      rights,
+    };
+    const validation = validatePlaybackSource(source, allowedHosts);
     return validation.valid;
   });
 
