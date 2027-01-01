@@ -8,9 +8,10 @@ interface PlaybackSourcePanelProps {
   movieId: number;
   title: string;
   displayMode: DisplayMode;
+  readOnly?: boolean;
 }
 
-export function PlaybackSourcePanel({ movieId, title, displayMode }: PlaybackSourcePanelProps) {
+export function PlaybackSourcePanel({ movieId, title, displayMode, readOnly = false }: PlaybackSourcePanelProps) {
   const sourcesResult = useMemo(
     () => getPlaybackSourcesForMovie(movieId, getAuthorizedMediaHosts()),
     [movieId],
@@ -42,7 +43,7 @@ export function PlaybackSourcePanel({ movieId, title, displayMode }: PlaybackSou
         </div>
       ) : (
         <>
-          {sources.length > 1 && (
+          {sources.length > 1 && !readOnly && (
             <div className="playback-source-list" role="group" aria-label="Choose a playback source">
               {sources.map((source: PlaybackCatalogEntry) => (
                 <button
