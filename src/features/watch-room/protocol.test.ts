@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPlaybackRequest, createStateMessage, parseWatchRoomMessage } from "./protocol";
+import { createEndMessage, createPlaybackRequest, createStateMessage, parseWatchRoomMessage } from "./protocol";
 import { applyPlaybackRequest, evaluateWatchRoomMessage } from "./authority";
 import type { Participant } from "../../integrations/free4talk/types";
 import type { PlaybackState } from "./protocol";
@@ -86,6 +86,20 @@ describe("watch-room protocol", () => {
       local: { participantId: "owner-temp-id", role: "OWNER" },
       sessionId: "another-session", currentRevision: 0, participants
     })).toMatchObject({ accepted: false, reason: "WRONG_SESSION" });
+  });
+
+  it("accepts explicit room termination only from the owner", () => {
+    const message = createEndMessage({ sessionId: "session-123", reason: "OWNER_ENDED", endedAt: 20 });
+    expect(evaluateWatchRoomMessage({
+      message, senderId: "owner-temp-id",
+      local: { participantId: "guest-temp-id", role: "GUEST" },
+      sessionId: "session-123", currentRevision: 0, participants
+    })).toMatchObject({ accepted: true, kind: "END", reason: "OWNER_ENDED" });
+    expect(evaluateWatchRoomMessage({
+      message, senderId: "guest-temp-id",
+      local: { participantId: "owner-temp-id", role: "OWNER" },
+      sessionId: "session-123", currentRevision: 0, participants
+    })).toMatchObject({ accepted: false, reason: "NOT_AUTHORIZED" });
   });
 
   it("applies guest requests deterministically on the owner", () => {
