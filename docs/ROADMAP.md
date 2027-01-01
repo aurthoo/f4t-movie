@@ -19,7 +19,10 @@
 - [x] Responsive movie grid, poster fallbacks, loading, empty, and error states
 - [x] TMDB attribution and public API-key documentation
 - [ ] Configure the public TMDB API key in the deployment environment
-- [ ] Movie detail view and pagination
+- [x] Movie detail dialog with genres, runtime, release date, rating, and synopsis
+- [x] Related movie recommendations
+- [x] Infinite pagination for trending and search results
+- [x] Abortable search/catalog requests and responsive detail layout
 
 ## P0 — Legal playback
 - [ ] Provider registry and capability contract
