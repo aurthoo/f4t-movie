@@ -2,7 +2,7 @@
 
 A frontend-first movie discovery and synchronized watch-party app designed to run inside the Free4Talk external-app iframe.
 
-> Current status: Free4Talk platform bridge and TMDB-powered movie discovery are implemented. A rights-aware HTML5 playback adapter is implemented; a curated authorized catalog and synchronized watch-party sessions remain upcoming.
+> Current status: Free4Talk platform bridge and TMDB-powered movie discovery are implemented. A rights-aware HTML5 playback adapter and reviewed catalog boundary are implemented. The curated catalog currently contains no playable titles; synchronized watch-party sessions remain upcoming.
 
 ## Technology
 
@@ -58,11 +58,11 @@ The app must be tested in a real room. A local preview is not evidence that plat
 
 ## Movie metadata
 
-See [docs/MOVIE-METADATA.md](docs/MOVIE-METADATA.md) for metadata provider architecture, API setup, caching, and attribution. See [docs/PLAYBACK-PROVIDERS.md](docs/PLAYBACK-PROVIDERS.md) for the rights-aware player contract and host allowlist. TMDB metadata does not grant movie playback rights.
+See [docs/MOVIE-METADATA.md](docs/MOVIE-METADATA.md) for metadata provider architecture, API setup, caching, and attribution. See [docs/PLAYBACK-PROVIDERS.md](docs/PLAYBACK-PROVIDERS.md) for the rights-aware player contract and host allowlist. See [docs/PLAYBACK-CATALOG.md](docs/PLAYBACK-CATALOG.md) for title-level source review requirements. TMDB metadata does not grant movie playback rights.
 
 ## Streaming and licensing
 
-Only integrate movie sources that are public-domain or explicitly authorized for the intended playback and embedding. A publicly accessible API, page, or media URL is not proof of distribution rights or embed permission. Do not add scraped or unauthorized streaming links.
+Only integrate movie sources that are public-domain or explicitly authorized for the intended playback and embedding. A publicly accessible API, page, or media URL is not proof of distribution rights or embed permission. The static playback catalog is intentionally empty until individual title-level clearance is documented. Do not add scraped or unauthorized streaming links.
 
 Never put confidential API credentials in frontend environment variables. `VITE_*` values are bundled into public client code.
 
@@ -82,7 +82,7 @@ src/
   integrations/
     free4talk/         Validated parent-window bridge and protocol
     metadata/          Provider-neutral movie catalog + TMDB adapter
-    playback/          Rights-aware playback providers and HTML5 adapter
+    playback/          Rights-aware providers, catalog, and HTML5 adapter
   features/
     discovery/         Search, trending, genres, movie cards
     watch-room/        Synchronized watch party (planned)
