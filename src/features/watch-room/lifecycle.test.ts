@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import type { Participant } from "../../integrations/free4talk/types";
-import type { PlaybackState } from "./protocol";
 import { getRosterLifecycleAction, shouldAdoptOwnerSession } from "./lifecycle";
 
 const roster: Participant[] = [
@@ -41,12 +40,16 @@ describe("watch-room lifecycle", () => {
     })).toBe("NONE");
   });
 
-  it("rejects delayed snapshots from older owner sessions", () => {
-    const current: PlaybackState = { movieId: 1, status: "PAUSED", currentTime: 20, playbackRate: 1, updatedAt: 200 };
-    const older: PlaybackState = { ...current, movieId: 2, updatedAt: 100 };
-    const newer: PlaybackState = { ...current, movieId: 3, updatedAt: 300 };
-    expect(shouldAdoptOwnerSession(current, older)).toBe(false);
-    expect(shouldAdoptOwnerSession(current, newer)).toBe(true);
-    expect(shouldAdoptOwnerSession(null, older)).toBe(true);
+  it("adopts a new owner session but never re-adopts a retired session", () => {
+    const retired = new Set(["old-session"]);
+    expect(shouldAdoptOwnerSession({
+      currentSessionId: "active-session", incomingSessionId: "new-session", retiredSessionIds: retired
+    })).toBe(true);
+    expect(shouldAdoptOwnerSession({
+      currentSessionId: "new-session", incomingSessionId: "old-session", retiredSessionIds: retired
+    })).toBe(false);
+    expect(shouldAdoptOwnerSession({
+      currentSessionId: "active-session", incomingSessionId: "active-session", retiredSessionIds: retired
+    })).toBe(false);
   });
 });
