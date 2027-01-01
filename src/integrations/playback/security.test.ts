@@ -34,7 +34,14 @@ describe("playback source validation", () => {
   });
 
   it("rejects a source without documented rights", () => {
-    const { rights: _rights, ...unlicensed } = source;
+    const unlicensed = {
+      id: source.id,
+      movieId: source.movieId,
+      providerId: source.providerId,
+      mediaUrl: source.mediaUrl,
+      mimeType: source.mimeType,
+      label: source.label
+    };
     expect(validatePlaybackSource(unlicensed, ["media.example.org"]).code).toBe("INVALID_SOURCE");
   });
 
