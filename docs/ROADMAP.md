@@ -41,15 +41,19 @@
 - [ ] Provider compatibility and embed checks for additional formats
 
 ## P0 — Watch party
-- [ ] Session creation and joining
+- [x] Ephemeral owner session creation and guest session adoption from owner snapshots
 - [x] Owner / guest authority rules and trusted host-sender validation
 - [x] Versioned Zod-validated state/request message protocol
 - [x] Monotonic revision checks and stale snapshot rejection
 - [x] Full playback-state snapshot contract for recovery
-- [ ] Wire protocol to Free4Talk bridge and room lifecycle
-- [ ] Play, pause, seek, media-change synchronization
-- [ ] Drift correction and full-state snapshots in the live session
-- [ ] Reconnect, request de-duplication, and owner departure recovery
+- [x] Wire protocol to Free4Talk bridge and participant-roster lifecycle
+- [x] Owner-authoritative play, pause, seek, and movie-change state transitions
+- [x] Guest playback requests and owner snapshot broadcasts
+- [x] Full snapshot replay when the participant roster changes
+- [x] Bounded in-memory request de-duplication
+- [ ] Connect room state to the actual HTML5 media element and verify end-to-end playback
+- [ ] Drift correction and periodic full-state snapshots in the live session
+- [ ] Durable reconnect recovery and explicit owner departure handling
 
 ## P1 — Social features
 - [ ] Participant profile iframe integration
