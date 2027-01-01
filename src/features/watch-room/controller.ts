@@ -5,6 +5,7 @@ import { createEndMessage, createStateMessage, parseWatchRoomMessage, type Playb
 import { applyPlaybackRequest, evaluateWatchRoomMessage } from "./authority";
 import { useWatchRoomStore } from "./store";
 import { canRestoreFromOwnerSnapshot, getRosterLifecycleAction, shouldAdoptOwnerSession } from "./lifecycle";
+import { getWatchRoomReadiness } from "./readiness";
 
 let unsubscribeMessages: (() => void) | null = null;
 let unsubscribeHost: (() => void) | null = null;
@@ -53,8 +54,19 @@ export function startWatchParty(movieId: number): boolean {
     useWatchRoomStore.getState().setError("Only the Free4Talk room owner can start a watch party.");
     return false;
   }
-  if (!host.participants.some((item) => item.id === host.participant?.id)) {
-    useWatchRoomStore.getState().setError("Waiting for the current participant list from Free4Talk.");
+  const readiness = getWatchRoomReadiness({
+    ready: host.ready,
+    participant: host.participant,
+    participants: host.participants
+  });
+  if (readiness !== "READY") {
+    const messages = {
+      NOT_EMBEDDED: "Open this app inside a Free4Talk room before starting a watch party.",
+      INITIALIZING: "Free4Talk is still initializing this app. Wait for the room setup to finish.",
+      WAITING_FOR_ROSTER: "Free4Talk has not added you to the current app participant list yet. Keep the app open and try again; if it persists, close and reopen the app in the room.",
+      READY: ""
+    } as const;
+    useWatchRoomStore.getState().setError(messages[readiness]);
     return false;
   }
   retiredSessions.clear();
