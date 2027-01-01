@@ -45,7 +45,6 @@
 - [x] Rights evidence metadata and source validation tests
 - [x] Curated catalog schema requiring title-level permission scope and review metadata
 - [x] Catalog resolver rejects unapproved hosts and reports unavailable titles
-- [ ] Add individually verified public-domain / authorized titles with evidence
 - [x] Integrate rights-aware source panel and source selection into movie details
 - [x] Clear unavailable state when no title-level authorized source exists
 - [ ] Add individually verified public-domain / authorized titles with evidence
@@ -54,7 +53,7 @@
 ## P0 — Watch party
 - [x] Ephemeral owner session creation and guest session adoption from owner snapshots
 - [x] Owner / guest authority rules and trusted host-sender validation
-- [x] Versioned Zod-validated state/request message protocol
+- [x] Version 2 Zod-validated state protocol with exact shared source identity
 - [x] Monotonic revision checks and stale snapshot rejection
 - [x] Full playback-state snapshot contract for recovery
 - [x] Wire protocol to Free4Talk bridge and participant-roster lifecycle
@@ -62,7 +61,6 @@
 - [x] Reject all guest playback requests; host is the only playback authority
 - [x] Guest watch-only experience with automatic active-movie loading
 - [x] Full snapshot replay when the participant roster changes
-- [x] Bounded in-memory request de-duplication
 - [x] Connect owner media-element play, pause, seek, and progress events to authoritative room snapshots
 - [x] Apply shared state to HTML5 players with autoplay-rejection recovery
 - [x] Correct playback drift only when it exceeds the 1.25-second threshold
@@ -73,6 +71,11 @@
 - [x] Participant-roster lifecycle handling for local departure and owner disconnect
 - [x] Reject delayed snapshots from older owner sessions
 - [x] Owner snapshot replay on participant roster changes for reconnect recovery
+- [x] Host-only source selection validated against the rights-reviewed catalog and exact media-host allowlist
+- [x] Include source ID in every authoritative snapshot and clear it when the host changes movies
+- [x] Resolve the exact host-selected source for guests; never fall back to a different local source
+- [x] Late-join snapshots restore the host's selected source ID
+- [ ] Test source-selection and late-join recovery with two real Free4Talk clients
 - [ ] Verify reconnect and owner departure end-to-end with two real Free4Talk clients
 - [ ] Durable reconnect recovery across full page reloads and browser restarts
 
