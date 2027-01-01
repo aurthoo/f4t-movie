@@ -1,6 +1,6 @@
 import { subscribeToRoomMessages, sendFree4TalkMessage } from "../../integrations/free4talk";
 import { useFree4TalkStore } from "../../integrations/free4talk/store";
-import { createPlaybackRequest, createStateMessage, parseWatchRoomMessage, type PlaybackRequest, type PlaybackState } from "./protocol";
+import { createEndMessage, createPlaybackRequest, createStateMessage, parseWatchRoomMessage, type PlaybackRequest, type PlaybackState } from "./protocol";
 import { applyPlaybackRequest, evaluateWatchRoomMessage } from "./authority";
 import { useWatchRoomStore } from "./store";
 
@@ -49,6 +49,7 @@ export function startWatchParty(movieId: number): boolean {
     useWatchRoomStore.getState().setError("Waiting for the current participant list from Free4Talk.");
     return false;
   }
+  handledRequests.clear();
   const sessionId = createEphemeralId();
   const playback: PlaybackState = {
     movieId,
@@ -122,6 +123,9 @@ export function initializeWatchRoomController(): void {
       const owner = host.participants.find((item) => item.id === envelope.from && item.role === "OWNER");
       if (!localMember || !owner) return;
       if (!room.sessionId || message.sessionId !== room.sessionId) {
+        // A delayed snapshot from an older owner session must not replace newer state.
+        if (room.playback && message.state.updatedAt < room.playback.updatedAt) return;
+        handledRequests.clear();
         room.applySnapshot(message.sessionId, message.revision, message.state);
         return;
       }
@@ -138,6 +142,15 @@ export function initializeWatchRoomController(): void {
     });
     if (!decision.accepted) return;
 
+    if (decision.kind === "END") {
+      handledRequests.clear();
+      room.reset();
+      room.setError(decision.reason === "OWNER_ENDED"
+        ? "The room owner ended this watch party."
+        : "The room owner left. This watch party has ended.");
+      return;
+    }
+
     if (decision.kind === "STATE") {
       room.applySnapshot(room.sessionId!, decision.revision, decision.state);
       return;
@@ -151,17 +164,63 @@ export function initializeWatchRoomController(): void {
   });
 
   unsubscribeHost = useFree4TalkStore.subscribe((state, previous) => {
-    if (state.participants !== previous.participants && state.participant?.role === "OWNER") {
-      // A full snapshot doubles as join/reconnect recovery for the current roster.
+    if (state.participants === previous.participants) return;
+    const room = useWatchRoomStore.getState();
+    if (!room.sessionId || !state.participant || state.participants.length === 0) return;
+
+    const localPresent = state.participants.some((item) => item.id === state.participant?.id);
+    if (!localPresent) {
+      room.reset();
+      room.setError("You are no longer in the Free4Talk room. The watch party was closed locally.");
+      handledRequests.clear();
+      return;
+    }
+
+    if (state.participant.role === "OWNER") {
+      // Re-broadcast a full snapshot after roster changes so reconnecting guests recover.
       broadcastSnapshot();
+      return;
+    }
+
+    const ownerPresent = state.participants.some((item) => item.role === "OWNER");
+    if (!ownerPresent) {
+      room.reset();
+      room.setError("The room owner disconnected. This watch party has ended.");
+      handledRequests.clear();
     }
   });
+
+  if (typeof window !== "undefined") {
+    const onPageHide = () => endWatchParty("OWNER_LEFT");
+    window.addEventListener("pagehide", onPageHide);
+    unsubscribePageHide = () => window.removeEventListener("pagehide", onPageHide);
+  }
+}
+
+let unsubscribePageHide: (() => void) | null = null;
+
+export function endWatchParty(reason: "OWNER_ENDED" | "OWNER_LEFT" = "OWNER_ENDED"): void {
+  const host = useFree4TalkStore.getState();
+  const room = useWatchRoomStore.getState();
+  if (!room.sessionId || host.participant?.role !== "OWNER") return;
+  const targets = recipients();
+  if (targets.length) {
+    sendFree4TalkMessage(targets, createEndMessage({
+      sessionId: room.sessionId,
+      reason,
+      endedAt: Date.now()
+    }));
+  }
+  room.reset();
+  handledRequests.clear();
 }
 
 export function disposeWatchRoomController(): void {
   unsubscribeMessages?.();
   unsubscribeHost?.();
+  unsubscribePageHide?.();
   unsubscribeMessages = null;
   unsubscribeHost = null;
+  unsubscribePageHide = null;
   handledRequests.clear();
 }
