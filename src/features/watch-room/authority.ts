@@ -45,15 +45,8 @@ export function evaluateWatchRoomMessage(input: {
     return { accepted: true, kind: "STATE", revision: message.revision, state: message.state };
   }
 
-  if (local.role !== "OWNER" || sender.role !== "GUEST") {
-    return { accepted: false, reason: "NOT_AUTHORIZED" };
-  }
-  return {
-    accepted: true,
-    kind: "REQUEST",
-    requestId: message.requestId,
-    request: message.request
-  };
+  // Room controls are host-only. Guests are viewers and cannot request state changes.
+  return { accepted: false, reason: "NOT_AUTHORIZED" };
 }
 
 /** Apply a guest request only on the owner; the owner then broadcasts a new STATE. */
