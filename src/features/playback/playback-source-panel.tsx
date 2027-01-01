@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, PlayCircle, ShieldCheck } from "lucide-react";
-import { getAuthorizedMediaHosts, getPlaybackSourcesForMovie, type PlaybackCatalogEntry } from "../../integrations/playback";
+import { getAuthorizedMediaHosts, getPlaybackSourcesForMovie, resolvePlaybackSourceById, type PlaybackCatalogEntry } from "../../integrations/playback";
 import type { DisplayMode } from "../../integrations/free4talk/types";
 import { useFree4TalkStore } from "../../integrations/free4talk/store";
 import { useWatchRoomStore } from "../watch-room/store";
@@ -33,8 +33,8 @@ export function PlaybackSourcePanel({ movieId, title, displayMode, readOnly = fa
   }, [movieId, sourcesResult.status]);
 
   const selectedSource = usesSharedSource
-    ? sources.find((source) => source.id === sharedSourceId) ?? null
-    : sources.find((source) => source.id === localSourceId) ?? sources[0] ?? null;
+    ? resolvePlaybackSourceById(sources, sharedSourceId)
+    : resolvePlaybackSourceById(sources, localSourceId) ?? sources[0] ?? null;
 
   const chooseSource = (sourceId: string) => {
     setLocalSourceId(sourceId);
@@ -47,6 +47,10 @@ export function PlaybackSourcePanel({ movieId, title, displayMode, readOnly = fa
       : "The host-selected source is unavailable in this client or region. This player will not switch to a different source."
     : "We can show movie information, but this title does not currently have a verified source available in your region.";
 
+  const canChooseSource = !readOnly && (!isSharedMovie || isOwner);
+  const showSourceChoices = canChooseSource && sources.length > 0
+    && (sources.length > 1 || (isSharedMovie && sharedSourceId === null));
+
   return (
     <section className="playback-source-panel" aria-labelledby="playback-source-heading">
       <div className="playback-panel-heading">
@@ -57,7 +61,7 @@ export function PlaybackSourcePanel({ movieId, title, displayMode, readOnly = fa
         <span className="rights-verified-label"><ShieldCheck size={14} /> Rights checked</span>
       </div>
 
-      {sources.length > 1 && !readOnly && (!isSharedMovie || isOwner) && (
+      {showSourceChoices && (
         <div className="playback-source-list" role="group" aria-label="Choose a playback source">
           {sources.map((source: PlaybackCatalogEntry) => (
             <button
