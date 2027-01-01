@@ -42,6 +42,11 @@ export const watchRoomMessageSchema = z.discriminatedUnion("type", [
     type: z.literal("REQUEST"),
     requestId: requestIdSchema,
     request: playbackRequestSchema
+  }).strict(),
+  baseMessageSchema.extend({
+    type: z.literal("END"),
+    reason: z.enum(["OWNER_ENDED", "OWNER_LEFT"]),
+    endedAt: z.number().int().positive()
   }).strict()
 ]);
 
@@ -62,6 +67,20 @@ export function createStateMessage(input: {
     namespace: WATCH_ROOM_NAMESPACE,
     version: WATCH_ROOM_PROTOCOL_VERSION,
     type: "STATE",
+    ...input
+  });
+}
+
+export function createEndMessage(input: {
+  sessionId: string;
+  reason: "OWNER_ENDED" | "OWNER_LEFT";
+  endedAt?: number;
+}): WatchRoomMessage {
+  return watchRoomMessageSchema.parse({
+    namespace: WATCH_ROOM_NAMESPACE,
+    version: WATCH_ROOM_PROTOCOL_VERSION,
+    type: "END",
+    endedAt: Date.now(),
     ...input
   });
 }
