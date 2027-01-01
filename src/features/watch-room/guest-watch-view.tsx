@@ -40,11 +40,9 @@ export function GuestWatchView() {
                 : "The host has paused playback. You can resume watching when the host presses play."}</p>
               {details.data?.overview && <p className="guest-movie-overview">{details.data.overview}</p>}
             </div>
-            {details.isLoading ? <p className="details-loading">Loading the host's movie…</p> : details.isError ? (
-              <p className="details-loading" role="alert">Movie details are temporarily unavailable. Waiting for the host's playback.</p>
-            ) : (
-              <PlaybackSourcePanel movieId={movieId!} title={details.data?.title ?? `Movie #${movieId}`} displayMode={displayMode} readOnly />
-            )}
+            {details.isLoading && <p className="details-loading">Loading movie information…</p>}
+            {details.isError && <p className="details-loading" role="status">Movie information is unavailable; checking authorized playback sources directly.</p>}
+            <PlaybackSourcePanel movieId={movieId!} title={details.data?.title ?? `Movie #${movieId}`} displayMode={displayMode} readOnly />
           </>
         )}
         {room.lastError && <p className="watch-party-note" role="status">{room.lastError}</p>}
