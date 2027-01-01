@@ -23,6 +23,9 @@
 - [x] Related movie recommendations
 - [x] Infinite pagination for trending and search results
 - [x] Abortable search/catalog requests and responsive detail layout
+- [x] Mobile-first navigation, poster grid, search, touch targets, and responsive detail sheet
+- [x] Dialog focus management, background scroll lock, Escape handling, and focus restoration
+- [ ] Manual responsive QA at 320px, mobile, tablet, and desktop breakpoints
 
 ## P0 — Legal playback
 - [x] Provider registry and capability contract (HTML5)
@@ -32,7 +35,9 @@
 - [x] Curated catalog schema requiring title-level permission scope and review metadata
 - [x] Catalog resolver rejects unapproved hosts and reports unavailable titles
 - [ ] Add individually verified public-domain / authorized titles with evidence
-- [ ] Integrate source selection and unavailable states into movie details
+- [x] Integrate rights-aware source panel and source selection into movie details
+- [x] Clear unavailable state when no title-level authorized source exists
+- [ ] Add individually verified public-domain / authorized titles with evidence
 - [ ] Provider compatibility and embed checks for additional formats
 
 ## P0 — Watch party
