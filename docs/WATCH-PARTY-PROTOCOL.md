@@ -33,7 +33,7 @@ Version 1 snapshots are rejected. All clients in a room must run a compatible ve
 - Full snapshots contain the selected source ID, so reconnecting and late-joining guests restore the exact host-selected source.
 - An empty roster update is treated as transient; it does not end a session.
 - If a guest remains in the room but the owner is temporarily absent from a non-empty roster, the guest enters a recoverable waiting state. The current movie/session snapshot is retained, and the player is unmounted locally while waiting.
-- When the owner returns, the next owner-authored full snapshot restores ACTIVE state and playback synchronization.
+- When the owner returns, the next owner-authored full snapshot restores ACTIVE state and playback synchronization. A same-session snapshot at the current revision is accepted only while waiting and only from the current owner; stale revisions and cross-session snapshots remain rejected.
 - Only an authenticated owner-authored `END` message terminates the guest session. A roster omission alone is not proof of permanent owner departure.
 - If the guest itself disappears from the current roster, its local session is closed.
 
