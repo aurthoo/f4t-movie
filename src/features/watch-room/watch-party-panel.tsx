@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pause, Play, Radio, RotateCcw, Users } from "lucide-react";
 import { useFree4TalkStore } from "../../integrations/free4talk/store";
-import { requestPlaybackChange, startWatchParty } from "./controller";
+import { endWatchParty, requestPlaybackChange, startWatchParty } from "./controller";
 import { useWatchRoomStore } from "./store";
 
 interface Props { movieId: number; title: string; }
@@ -40,5 +40,6 @@ export function WatchPartyPanel({ movieId, title }: Props) {
       <button className="secondary-button" onClick={() => requestPlaybackChange({ action: "SEEK", currentTime: Number(seekValue) })} disabled={!isCurrentMovie || !Number.isFinite(Number(seekValue)) || Number(seekValue) < 0}> <RotateCcw size={15} /> Seek</button>
     </div>
     <p className="watch-party-note">{isOwner ? "Your video controls publish the authoritative room state." : "The video follows the host. Playback requests are routed through the room owner."}</p>
+    {isOwner && <button className="secondary-button watch-party-end" onClick={() => endWatchParty("OWNER_ENDED")}>End watch party</button>}
   </section>;
 }
