@@ -29,7 +29,10 @@
 - [x] Rights-aware source schema and strict HTTPS hostname allowlist
 - [x] HTML5 player adapter with error and minimized-mode handling
 - [x] Rights evidence metadata and source validation tests
-- [ ] Curated public-domain / authorized catalog with title-level evidence
+- [x] Curated catalog schema requiring title-level permission scope and review metadata
+- [x] Catalog resolver rejects unapproved hosts and reports unavailable titles
+- [ ] Add individually verified public-domain / authorized titles with evidence
+- [ ] Integrate source selection and unavailable states into movie details
 - [ ] Provider compatibility and embed checks for additional formats
 
 ## P0 — Watch party
