@@ -54,7 +54,7 @@ describe("watch-room protocol", () => {
     expect(stale).toMatchObject({ accepted: false, reason: "STALE_STATE" });
   });
 
-  it("allows guests to request playback changes but never authoritatively publish state", () => {
+  it("rejects guest playback requests and guest-authored state", () => {
     const request = createPlaybackRequest({
       sessionId: "session-123", requestId: "request-123", request: { action: "PLAY" }
     });
@@ -62,7 +62,7 @@ describe("watch-room protocol", () => {
       message: request, senderId: "guest-temp-id",
       local: { participantId: "owner-temp-id", role: "OWNER" },
       sessionId: "session-123", currentRevision: 0, participants
-    })).toMatchObject({ accepted: true, kind: "REQUEST" });
+    })).toMatchObject({ accepted: false, reason: "NOT_AUTHORIZED" });
 
     const forgedState = createStateMessage({ sessionId: "session-123", revision: 99, state });
     expect(evaluateWatchRoomMessage({
@@ -102,7 +102,7 @@ describe("watch-room protocol", () => {
     })).toMatchObject({ accepted: false, reason: "NOT_AUTHORIZED" });
   });
 
-  it("applies guest requests deterministically on the owner", () => {
+  it("applies validated playback transitions deterministically for the host", () => {
     expect(applyPlaybackRequest(state, { action: "PLAY" }, 10)).toMatchObject({
       status: "PLAYING", updatedAt: 10
     });
