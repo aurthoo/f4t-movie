@@ -64,11 +64,11 @@ function mapPage(data: { page: number; total_pages: number; total_results: numbe
 }
 
 export const tmdbCatalog: MovieCatalogProvider = {
-  async getTrendingMovies(page = 1) {
-    return mapPage(await request("/trending/movie/week", tmdbMoviePageSchema, { page: String(page) }));
+  async getTrendingMovies(page = 1, signal?: AbortSignal) {
+    return mapPage(await request("/trending/movie/week", tmdbMoviePageSchema, { page: String(page) }, signal));
   },
-  async searchMovies(query: string, page = 1) {
-    return mapPage(await request("/search/movie", tmdbMoviePageSchema, { query, page: String(page), include_adult: "false" }));
+  async searchMovies(query: string, page = 1, signal?: AbortSignal) {
+    return mapPage(await request("/search/movie", tmdbMoviePageSchema, { query, page: String(page), include_adult: "false" }, signal));
   },
   async getGenres() {
     return (await request("/genre/movie/list", tmdbGenreListSchema)).genres;
@@ -85,7 +85,7 @@ export const tmdbCatalog: MovieCatalogProvider = {
       homepage: movie.homepage, budget: movie.budget, revenue: movie.revenue
     };
   },
-  async getRecommendations(id: number, page = 1) {
-    return mapPage(await request(`/movie/${id}/recommendations`, tmdbMoviePageSchema, { page: String(page) }));
+  async getRecommendations(id: number, page = 1, signal?: AbortSignal) {
+    return mapPage(await request(`/movie/${id}/recommendations`, tmdbMoviePageSchema, { page: String(page) }, signal));
   }
 };
