@@ -48,7 +48,7 @@
 - [x] Full playback-state snapshot contract for recovery
 - [x] Wire protocol to Free4Talk bridge and participant-roster lifecycle
 - [x] Owner-authoritative play, pause, seek, and movie-change state transitions
-- [x] Guest playback requests and owner snapshot broadcasts
+- [x] Reject all guest playback requests; host is the only playback authority\n- [x] Guest watch-only experience with automatic active-movie loading
 - [x] Full snapshot replay when the participant roster changes
 - [x] Bounded in-memory request de-duplication
 - [x] Connect owner media-element play, pause, seek, and progress events to authoritative room snapshots
