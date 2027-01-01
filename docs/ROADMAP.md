@@ -56,7 +56,13 @@
 - [x] Correct playback drift only when it exceeds the 1.25-second threshold
 - [x] Throttle owner progress snapshots to avoid flooding the Free4Talk message channel
 - [ ] Verify synchronized playback end-to-end with two real Free4Talk clients
-- [ ] Durable reconnect recovery and explicit owner departure handling
+- [x] Explicit owner end-party message with owner-only authorization
+- [x] Owner page-exit notification and guest cleanup on owner departure
+- [x] Participant-roster lifecycle handling for local departure and owner disconnect
+- [x] Reject delayed snapshots from older owner sessions
+- [x] Owner snapshot replay on participant roster changes for reconnect recovery
+- [ ] Verify reconnect and owner departure end-to-end with two real Free4Talk clients
+- [ ] Durable reconnect recovery across full page reloads and browser restarts
 
 ## P1 — Social features
 - [ ] Participant profile iframe integration
