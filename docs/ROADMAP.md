@@ -27,7 +27,18 @@
 - [x] Dialog focus management, background scroll lock, Escape handling, and focus restoration
 - [ ] Manual responsive QA at 320px, mobile, tablet, and desktop breakpoints
 
-## P0 — Viewing modes\n- [x] Standalone GitHub Pages entry without requiring a Free4Talk parent window\n- [x] Hide room-only controls in standalone mode\n- [x] Allow the room owner to play the active title alone\n- [x] Keep non-active titles locally playable while a different room title is synchronized\n- [ ] Add explicit guest join/leave controls for watch-party membership\n- [ ] Add direct movie deep links and restore selected movie on refresh\n- [ ] Verify standalone and host-only flows in production-like browsers\n\n## P0 — Legal playback
+## P0 — Viewing modes
+- [x] Standalone GitHub Pages entry without requiring a Free4Talk parent window
+- [x] Hide room-only controls in standalone mode
+- [x] Allow the room owner to play the active title alone
+- [x] Keep non-active titles locally playable while a different room title is synchronized
+- [x] Hide discovery/search from Free4Talk guests
+- [x] Provide guests with a dedicated watch-only screen and waiting state
+- [x] Disable guest playback controls and source selection
+- [ ] Add direct movie deep links and restore selected movie on refresh
+- [ ] Verify standalone and host-only flows in production-like browsers
+
+## P0 — Legal playback
 - [x] Provider registry and capability contract (HTML5)
 - [x] Rights-aware source schema and strict HTTPS hostname allowlist
 - [x] HTML5 player adapter with error and minimized-mode handling
@@ -48,7 +59,8 @@
 - [x] Full playback-state snapshot contract for recovery
 - [x] Wire protocol to Free4Talk bridge and participant-roster lifecycle
 - [x] Owner-authoritative play, pause, seek, and movie-change state transitions
-- [x] Reject all guest playback requests; host is the only playback authority\n- [x] Guest watch-only experience with automatic active-movie loading
+- [x] Reject all guest playback requests; host is the only playback authority
+- [x] Guest watch-only experience with automatic active-movie loading
 - [x] Full snapshot replay when the participant roster changes
 - [x] Bounded in-memory request de-duplication
 - [x] Connect owner media-element play, pause, seek, and progress events to authoritative room snapshots
