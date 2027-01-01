@@ -117,5 +117,5 @@ export function useWatchPartyMediaSync(
     }
   }, [displayMode, videoRef]);
 
-  return { onPlay, onPause, onSeeked, onTimeUpdate, needsUserGesture, resumePlayback, isMatchingRoom, controlsEnabled: !sessionId || (isMatchingRoom && isOwner) };
+  return { onPlay, onPause, onSeeked, onTimeUpdate, needsUserGesture, resumePlayback, isMatchingRoom, controlsEnabled: !isMatchingRoom || isOwner };
 }
