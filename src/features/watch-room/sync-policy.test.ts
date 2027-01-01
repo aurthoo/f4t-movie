@@ -4,6 +4,7 @@ import type { PlaybackState } from "./protocol";
 
 const playback: PlaybackState = {
   movieId: 42,
+  sourceId: null,
   status: "PLAYING",
   currentTime: 20,
   playbackRate: 1,
