@@ -5,6 +5,8 @@ export interface PlaybackRights {
   status: PlaybackRightsStatus;
   evidenceUrl: string;
   reviewedAt: string;
+  licenseUrl?: string;
+  attributionText?: string;
   territories?: string[];
 }
 
